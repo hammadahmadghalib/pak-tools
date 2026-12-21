@@ -1,0 +1,56 @@
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://paktools.pk").replace(/\/$/, "");
+export const SITE_NAME = "Pak Tools";
+export const DUKAAN_URL = "https://bills-creator.vercel.app/";
+export const WHATSAPP = "0335-9635567";
+export const WHATSAPP_LINK = "https://wa.me/923359635567";
+
+export type Tool = {
+  slug: string;
+  name: string;
+  urdu: string;
+  desc: string;
+  icon: string;
+};
+
+export const TOOLS: Tool[] = [
+  {
+    slug: "invoice-generator",
+    name: "Invoice Generator Pakistan",
+    urdu: "Dukaan ka bill online banayein, free",
+    desc: "Free online bill maker — items add karein, tax aur discount lagayein, print ya PDF save karein. No signup.",
+    icon: "🧾",
+  },
+  {
+    slug: "salary-tax-calculator-pakistan",
+    name: "Salary Tax Calculator Pakistan",
+    urdu: "Meri salary par kitna tax lagega?",
+    desc: "FBR salary tax slabs ke hisaab se monthly aur annual income tax calculate karein, tax year 2026-27 aur 2025-26.",
+    icon: "💼",
+  },
+  {
+    slug: "age-calculator",
+    name: "Age Calculator",
+    urdu: "Date of birth se umar nikalein",
+    desc: "Exact age years, months aur days mein — CNIC, school admission aur job form ke liye.",
+    icon: "🎂",
+  },
+  {
+    slug: "image-compressor",
+    name: "Image Compressor Online",
+    urdu: "Photo ka size kam karein, free",
+    desc: "JPG/PNG photo compress aur resize karein browser mein hi — photo server par upload nahi hoti.",
+    icon: "🖼️",
+  },
+  {
+    slug: "profit-margin-calculator",
+    name: "Profit Margin Calculator",
+    urdu: "Munafa calculator — kitna percent rakhoon?",
+    desc: "Cost price aur selling price se profit, margin % aur markup % foran calculate karein.",
+    icon: "📈",
+  },
+];
+
+export function formatRs(n: number): string {
+  if (!isFinite(n)) return "Rs. 0";
+  return "Rs. " + Math.round(n).toLocaleString("en-PK");
+}
