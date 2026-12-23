@@ -3,7 +3,7 @@ import { WHATSAPP, WHATSAPP_LINK } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contact — Rabta Karein",
-  description: "Pak Tools se rabta karein: WhatsApp 0335-9635567. Tool mein masla ho, naya tool chahiye ho ya Dukaan Bill ki maloomat chahiye hon.",
+  description: "ToolYaar se rabta karein: WhatsApp 0335-9635567. Tool mein masla ho, naya tool chahiye ho ya Dukaan Bill ki maloomat chahiye hon.",
   alternates: { canonical: "/contact" },
 };
 
