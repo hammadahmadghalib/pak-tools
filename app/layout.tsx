@@ -11,12 +11,13 @@ const gsc = process.env.NEXT_PUBLIC_GSC_VERIFICATION;
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Pak Tools — Free Online Tools Pakistan | Bill Maker, Tax Calculator, Age Calculator",
-    template: "%s | Pak Tools",
+    default: "ToolYaar — Free Online Tools for Pakistan | Bill Maker, Tax Calculator, Age Calculator",
+    template: "%s | ToolYaar",
   },
   description:
-    "Pakistan ke liye free online tools: invoice generator (dukaan ka bill maker), salary tax calculator FBR slabs, age calculator, image compressor aur profit margin calculator. No signup, mobile friendly.",
+    "ToolYaar — aap ke roz ke kaam ka yaar. Pakistan ke liye free online tools: invoice generator (dukaan ka bill maker), salary tax calculator FBR slabs, age calculator, image compressor aur profit margin calculator. No signup, mobile friendly.",
   keywords: [
+    "toolyaar",
     "free online tools pakistan",
     "invoice generator pakistan",
     "salary tax calculator pakistan",
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     locale: "en_PK",
     url: SITE_URL,
-    title: "Pak Tools — Free Online Tools Pakistan",
+    title: "ToolYaar — Free Online Tools for Pakistan",
     description:
       "Bill maker, salary tax calculator, age calculator, image compressor aur profit calculator — sab free, no signup.",
   },
@@ -46,8 +47,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <header className="site-header no-print">
           <div className="wrap header-inner">
-            <Link href="/" className="logo" aria-label="Pak Tools home">
-              <span className="logo-mark">🧰</span> Pak<span>Tools</span>
+            <Link href="/" className="logo" aria-label="ToolYaar home">
+              <span className="logo-mark">🧰</span> Tool<span>Yaar</span>
             </Link>
             <nav className="main-nav" aria-label="Tools">
               {TOOLS.map((t) => (
@@ -65,8 +66,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="wrap">
             <div className="footer-grid">
               <div>
-                <strong>Pak Tools</strong>
-                <p>Pakistan ke liye free online tools. Koi signup nahi, koi charge nahi.</p>
+                <strong>ToolYaar</strong>
+                <p>Aap ke roz ke kaam ka yaar — Pakistan ke liye free online tools. Koi signup nahi, koi charge nahi.</p>
                 <p>WhatsApp: {WHATSAPP}</p>
               </div>
               <div>
@@ -89,7 +90,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </div>
             </div>
             <p className="copyright">
-              © {new Date().getFullYear()} Pak Tools. Calculators sirf estimate ke liye hain —
+              © {new Date().getFullYear()} ToolYaar. Calculators sirf estimate ke liye hain —
               tax ke liye FBR se verify karein.
             </p>
           </div>

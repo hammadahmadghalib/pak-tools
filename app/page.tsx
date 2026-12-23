@@ -8,18 +8,18 @@ export default function HomePage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "Pak Tools",
+    name: "ToolYaar",
     url: SITE_URL,
     inLanguage: ["en", "ur"],
     description:
-      "Free online tools for Pakistan: invoice generator, salary tax calculator, age calculator, image compressor, profit margin calculator.",
+      "ToolYaar — free online tools for Pakistan: invoice generator, salary tax calculator, age calculator, image compressor, profit margin calculator.",
   };
   return (
     <>
       <section className="hero">
-        <h1>Free Online Tools — Pakistan Ke Liye</h1>
+        <h1>ToolYaar — Free Online Tools, Pakistan Ke Liye</h1>
         <p>
-          Dukaan ka bill banana ho, salary par tax nikalna ho, umar calculate karni ho ya
+          Aap ke roz ke kaam ka yaar. Dukaan ka bill banana ho, salary par tax nikalna ho, umar calculate karni ho ya
           photo ka size kam karna ho — sab tools bilkul free, bina signup, mobile par bhi
           tez chalte hain.
         </p>
@@ -40,7 +40,7 @@ export default function HomePage() {
       <DukaanBanner />
 
       <section className="content" style={{ maxWidth: 860, margin: "0 auto" }}>
-        <h2>Pak Tools kyun use karein?</h2>
+        <h2>ToolYaar kyun use karein?</h2>
         <p>
           Yeh website Pakistani dukaan-daron, mulazmeen aur students ke roz ke kaamon ke liye
           banayi gayi hai. Har tool browser mein chalta hai — aap ka data hamare server par
