@@ -1,5 +1,5 @@
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://paktools.pk").replace(/\/$/, "");
-export const SITE_NAME = "Pak Tools";
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://toolyaar-pk.vercel.app").replace(/\/$/, "");
+export const SITE_NAME = "ToolYaar";
 export const DUKAAN_URL = "https://bills-creator.vercel.app/";
 export const WHATSAPP = "0335-9635567";
 export const WHATSAPP_LINK = "https://wa.me/923359635567";
