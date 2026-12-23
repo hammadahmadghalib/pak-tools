@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "Pak Tools privacy policy — tools browser mein chalte hain, aap ka data server par save nahi hota. Cookies, Google AdSense aur Analytics ki tafseel.",
+  description: "ToolYaar privacy policy — tools browser mein chalte hain, aap ka data server par save nahi hota. Cookies, Google AdSense aur Analytics ki tafseel.",
   alternates: { canonical: "/privacy-policy" },
 };
 
@@ -13,7 +13,7 @@ export default function PrivacyPage() {
       <p><em>Last updated: December 2026</em></p>
       <h2>Hum kya data lete hain?</h2>
       <p>
-        Pak Tools ke tamam tools (invoice generator, tax calculator, age calculator, image
+        ToolYaar ke tamam tools (invoice generator, tax calculator, age calculator, image
         compressor, profit calculator) aap ke browser mein chalte hain. Aap jo bill, salary,
         date of birth ya photo tool mein daalte hain, woh hamare server par upload ya save
         nahi hoti.
