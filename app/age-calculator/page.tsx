@@ -5,7 +5,7 @@ import Faq from "@/components/Faq";
 import ToolJsonLd from "@/components/ToolJsonLd";
 import AgeTool from "./AgeTool";
 
-const title = "Age Calculator — Date of Birth Se Umar Nikalein";
+const title = "Age Calculator Pakistan — Date of Birth Se Umar Nikalein";
 const description =
   "Age calculator: date of birth se exact umar years, months aur days mein nikalein. Meri umar kitni hai — CNIC, school admission aur job form ke liye free tool.";
 
