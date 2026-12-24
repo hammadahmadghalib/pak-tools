@@ -5,7 +5,7 @@ import Faq from "@/components/Faq";
 import ToolJsonLd from "@/components/ToolJsonLd";
 import ImageTool from "./ImageTool";
 
-const title = "Image Compressor Online — Photo Size Kam Karein Free";
+const title = "Image Compressor Pakistan — Photo Size Kam Karein Free";
 const description =
   "Image compressor online free: JPG/PNG photo ka size kam karein aur resize karein, bina upload kiye. Photo compress online — WhatsApp, form aur website ke liye.";
 
