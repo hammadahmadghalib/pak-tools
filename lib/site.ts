@@ -1,5 +1,5 @@
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://toolyaar-pk.vercel.app").replace(/\/$/, "");
-export const SITE_NAME = "ToolYaar";
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://hisabyaar.vercel.app").replace(/\/$/, "");
+export const SITE_NAME = "HisabYaar";
 export const DUKAAN_URL = "https://bills-creator.vercel.app/";
 export const WHATSAPP = "0335-9635567";
 export const WHATSAPP_LINK = "https://wa.me/923359635567";
@@ -29,21 +29,21 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: "age-calculator",
-    name: "Age Calculator",
+    name: "Age Calculator Pakistan",
     urdu: "Date of birth se umar nikalein",
     desc: "Exact age years, months aur days mein — CNIC, school admission aur job form ke liye.",
     icon: "🎂",
   },
   {
     slug: "image-compressor",
-    name: "Image Compressor Online",
+    name: "Image Compressor Pakistan",
     urdu: "Photo ka size kam karein, free",
     desc: "JPG/PNG photo compress aur resize karein browser mein hi — photo server par upload nahi hoti.",
     icon: "🖼️",
   },
   {
     slug: "profit-margin-calculator",
-    name: "Profit Margin Calculator",
+    name: "Profit Margin Calculator Pakistan",
     urdu: "Munafa calculator — kitna percent rakhoon?",
     desc: "Cost price aur selling price se profit, margin % aur markup % foran calculate karein.",
     icon: "📈",
