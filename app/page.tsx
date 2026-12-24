@@ -8,18 +8,18 @@ export default function HomePage() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "ToolYaar",
+    name: "HisabYaar",
     url: SITE_URL,
     inLanguage: ["en", "ur"],
     description:
-      "ToolYaar — free online tools for Pakistan: invoice generator, salary tax calculator, age calculator, image compressor, profit margin calculator.",
+      "HisabYaar — free online tools for Pakistan: invoice generator, salary tax calculator, age calculator, image compressor, profit margin calculator.",
   };
   return (
     <>
       <section className="hero">
-        <h1>ToolYaar — Free Online Tools, Pakistan Ke Liye</h1>
+        <h1>HisabYaar — Free Online Tools, Pakistan Ke Liye</h1>
         <p>
-          Aap ke roz ke kaam ka yaar. Dukaan ka bill banana ho, salary par tax nikalna ho, umar calculate karni ho ya
+          Aap ke har hisaab ka yaar. Dukaan ka bill banana ho, salary par tax nikalna ho, umar calculate karni ho ya
           photo ka size kam karna ho — sab tools bilkul free, bina signup, mobile par bhi
           tez chalte hain.
         </p>
@@ -40,7 +40,7 @@ export default function HomePage() {
       <DukaanBanner />
 
       <section className="content" style={{ maxWidth: 860, margin: "0 auto" }}>
-        <h2>ToolYaar kyun use karein?</h2>
+        <h2>HisabYaar kyun use karein?</h2>
         <p>
           Yeh website Pakistani dukaan-daron, mulazmeen aur students ke roz ke kaamon ke liye
           banayi gayi hai. Har tool browser mein chalta hai — aap ka data hamare server par

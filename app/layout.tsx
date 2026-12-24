@@ -11,18 +11,19 @@ const gsc = process.env.NEXT_PUBLIC_GSC_VERIFICATION;
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "ToolYaar — Free Online Tools for Pakistan | Bill Maker, Tax Calculator, Age Calculator",
-    template: "%s | ToolYaar",
+    default: "HisabYaar — Free Online Tools for Pakistan | Bill Maker, Tax Calculator, Age Calculator",
+    template: "%s | HisabYaar",
   },
   description:
-    "ToolYaar — aap ke roz ke kaam ka yaar. Pakistan ke liye free online tools: invoice generator (dukaan ka bill maker), salary tax calculator FBR slabs, age calculator, image compressor aur profit margin calculator. No signup, mobile friendly.",
+    "HisabYaar — aap ke har hisaab ka yaar. Pakistan ke liye free online tools: invoice generator (dukaan ka bill maker), salary tax calculator FBR slabs, age calculator, image compressor aur profit margin calculator. No signup, mobile friendly.",
   keywords: [
-    "toolyaar",
+    "hisabyaar",
     "free online tools pakistan",
     "invoice generator pakistan",
     "salary tax calculator pakistan",
     "age calculator",
-    "image compressor online",
+    "image compressor pakistan",
+    "hisab yaar",
     "profit margin calculator",
     "dukaan ka bill",
     "bill banane wala software",
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     locale: "en_PK",
     url: SITE_URL,
-    title: "ToolYaar — Free Online Tools for Pakistan",
+    title: "HisabYaar — Free Online Tools for Pakistan",
     description:
       "Bill maker, salary tax calculator, age calculator, image compressor aur profit calculator — sab free, no signup.",
   },
@@ -47,8 +48,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <header className="site-header no-print">
           <div className="wrap header-inner">
-            <Link href="/" className="logo" aria-label="ToolYaar home">
-              <span className="logo-mark">🧰</span> Tool<span>Yaar</span>
+            <Link href="/" className="logo" aria-label="HisabYaar home">
+              <span className="logo-mark">🧰</span> Hisab<span>Yaar</span>
             </Link>
             <nav className="main-nav" aria-label="Tools">
               {TOOLS.map((t) => (
@@ -66,8 +67,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="wrap">
             <div className="footer-grid">
               <div>
-                <strong>ToolYaar</strong>
-                <p>Aap ke roz ke kaam ka yaar — Pakistan ke liye free online tools. Koi signup nahi, koi charge nahi.</p>
+                <strong>HisabYaar</strong>
+                <p>Aap ke har hisaab ka yaar — Pakistan ke liye free online tools. Koi signup nahi, koi charge nahi.</p>
                 <p>WhatsApp: {WHATSAPP}</p>
               </div>
               <div>
@@ -90,7 +91,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </div>
             </div>
             <p className="copyright">
-              © {new Date().getFullYear()} ToolYaar. Calculators sirf estimate ke liye hain —
+              © {new Date().getFullYear()} HisabYaar. Calculators sirf estimate ke liye hain —
               tax ke liye FBR se verify karein.
             </p>
           </div>
