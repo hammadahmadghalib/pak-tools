@@ -1,6 +1,6 @@
-# ToolYaar — Free Online Tools for Pakistan
+# HisabYaar — Free Online Tools for Pakistan
 
-Aap ke roz ke kaam ka yaar. (Renamed from "Pak Tools" on 2026-12-23; GitHub repo and Vercel project keep their original names.)
+Aap ke har hisaab ka yaar. (Renamed from "Pak Tools" on 2026-12-23; GitHub repo and Vercel project keep their original names.)
 
 Professional micro-tools website for Pakistani searches. Next.js (App Router, TypeScript),
 fully static pages, no database — heavy traffic ready on Vercel CDN.
@@ -29,7 +29,7 @@ WhatsApp 0335-9635567).
 ## Environment variables (Vercel → Settings → Environment Variables)
 | Key | Value |
 |---|---|
-| `NEXT_PUBLIC_SITE_URL` | `https://toolyaar-pk.vercel.app` (your real domain, no trailing slash) |
+| `NEXT_PUBLIC_SITE_URL` | `https://hisabyaar.vercel.app` (your real domain, no trailing slash) |
 | `NEXT_PUBLIC_ADSENSE_ID` | `ca-pub-...` after AdSense approval (empty = no ads shown) |
 | `NEXT_PUBLIC_GA_ID` | `G-...` Google Analytics 4 ID (optional) |
 | `NEXT_PUBLIC_GSC_VERIFICATION` | Search Console HTML-tag verification value (optional) |
@@ -42,7 +42,7 @@ After changing env vars, redeploy (Deployments → Redeploy).
 2. **Vercel:** Add New → Project → import `pak-tools` → Framework: Next.js →
    Root Directory `./` → add env vars above → Deploy.
 3. **Domain:** live free address is the Vercel domain added in Vercel project →
-   Settings → Domains (target: `toolyaar-pk.vercel.app`). If a paid domain is bought
+   Settings → Domains (target: `hisabyaar.vercel.app`). If a paid domain is bought
    later, add it there, add the DNS records Vercel shows at the registrar, set
    `NEXT_PUBLIC_SITE_URL` to the domain and redeploy.
 4. **Google Search Console:** search.google.com/search-console → Add property (domain) →
