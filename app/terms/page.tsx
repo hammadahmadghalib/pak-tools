@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Terms of Use",
-  description: "ToolYaar terms of use — free tools, calculators sirf estimate ke liye hain, tax ke liye FBR se verify karein.",
+  description: "HisabYaar terms of use — free tools, calculators sirf estimate ke liye hain, tax ke liye FBR se verify karein.",
   alternates: { canonical: "/terms" },
 };
 
@@ -13,7 +13,7 @@ export default function TermsPage() {
       <p><em>Last updated: December 2026</em></p>
       <h2>Free tools</h2>
       <p>
-        ToolYaar ke tamam tools muft istemal ke liye hain. Aap inhein zaati aur karobari
+        HisabYaar ke tamam tools muft istemal ke liye hain. Aap inhein zaati aur karobari
         kaamon ke liye istemal kar sakte hain.
       </p>
       <h2>Calculators sirf estimate hain</h2>
@@ -29,7 +29,7 @@ export default function TermsPage() {
       </p>
       <h2>Zimmedari ki had</h2>
       <p>
-        Website "jaisi hai" ki bunyad par di jati hai. Kisi nuqsan ki surat mein ToolYaar
+        Website "jaisi hai" ki bunyad par di jati hai. Kisi nuqsan ki surat mein HisabYaar
         zimmedar nahi hoga. Hum baghair notice ke tools mein tabdeeli kar sakte hain.
       </p>
     </section>
