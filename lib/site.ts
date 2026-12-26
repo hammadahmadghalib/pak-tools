@@ -56,6 +56,20 @@ export const TOOLS: Tool[] = [
     desc: "Members aur monthly qist se total pool, duration aur baari schedule calculate karein, WhatsApp par share karein.",
     icon: "🤝",
   },
+  {
+    slug: "zakat-calculator",
+    name: "Zakat Calculator Pakistan",
+    urdu: "Sona, chandi aur cash par zakat kitni?",
+    desc: "Cash, bank, sona, chandi, stock aur udhaar se nisab check karke 2.5% zakat calculate karein.",
+    icon: "🌙",
+  },
+  {
+    slug: "cgpa-calculator",
+    name: "CGPA Calculator Pakistan",
+    urdu: "Semester GPA aur overall CGPA nikalein",
+    desc: "Subjects ke credit hours aur grades se GPA/CGPA (4.0 scale) aur percentage andaaza calculate karein.",
+    icon: "🎓",
+  },
 ];
 
 export function formatRs(n: number): string {
