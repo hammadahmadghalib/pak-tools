@@ -12,7 +12,7 @@ export default function HomePage() {
     url: SITE_URL,
     inLanguage: ["en", "ur"],
     description:
-      "HisabYaar — free online tools for Pakistan: invoice generator, salary tax calculator, age calculator, image compressor, profit margin calculator.",
+      "HisabYaar — free online tools for Pakistan: invoice generator, salary tax calculator, age calculator, image compressor, profit margin calculator, committee calculator.",
   };
   return (
     <>
@@ -20,7 +20,7 @@ export default function HomePage() {
         <h1>HisabYaar — Free Online Tools, Pakistan Ke Liye</h1>
         <p>
           Aap ke har hisaab ka yaar. Dukaan ka bill banana ho, salary par tax nikalna ho, umar calculate karni ho ya
-          photo ka size kam karna ho — sab tools bilkul free, bina signup, mobile par bhi
+          photo ka size kam karna ho ya committee ki baari ka hisaab nikalna ho — sab tools bilkul free, bina signup, mobile par bhi
           tez chalte hain.
         </p>
       </section>
