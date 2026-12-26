@@ -1,6 +1,7 @@
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://hisabyaar.vercel.app").replace(/\/$/, "");
 export const SITE_NAME = "HisabYaar";
 export const DUKAAN_URL = "https://bills-creator.vercel.app/";
+export const COMMITTEE_URL = "https://committeeyaar.vercel.app";
 export const WHATSAPP = "0335-9635567";
 export const WHATSAPP_LINK = "https://wa.me/923359635567";
 
@@ -47,6 +48,13 @@ export const TOOLS: Tool[] = [
     urdu: "Munafa calculator — kitna percent rakhoon?",
     desc: "Cost price aur selling price se profit, margin % aur markup % foran calculate karein.",
     icon: "📈",
+  },
+  {
+    slug: "committee-calculator",
+    name: "Committee Calculator Pakistan",
+    urdu: "BC / kameti ka hisaab aur baari schedule",
+    desc: "Members aur monthly qist se total pool, duration aur baari schedule calculate karein, WhatsApp par share karein.",
+    icon: "🤝",
   },
 ];
 
