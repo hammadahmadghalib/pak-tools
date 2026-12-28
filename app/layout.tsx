@@ -28,6 +28,8 @@ export const metadata: Metadata = {
     "committee calculator pakistan",
     "zakat calculator pakistan",
     "cgpa calculator pakistan",
+    "instagram free hd video downloader without watermark",
+    "instagram reel downloader",
     "dukaan ka bill",
     "bill banane wala software",
   ],

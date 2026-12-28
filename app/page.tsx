@@ -12,7 +12,7 @@ export default function HomePage() {
     url: SITE_URL,
     inLanguage: ["en", "ur"],
     description:
-      "HisabYaar — free online tools for Pakistan: invoice generator, salary tax calculator, age calculator, image compressor, profit margin calculator, committee calculator, zakat calculator, CGPA calculator.",
+      "HisabYaar — free online tools for Pakistan: invoice generator, salary tax calculator, age calculator, image compressor, profit margin calculator, committee calculator, zakat calculator, CGPA calculator, Instagram free HD video downloader without watermark.",
   };
   return (
     <>

@@ -161,12 +161,16 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--green); out
 .preview-img { max-width: 100%; border-radius: 10px; border: 1px solid var(--border); }
 input[type="range"] { padding: 0; }
 
-/* Print: invoice only */
+/* Print: invoice only — hide everything except the bill itself */
+@page { margin: 0; }
 @media print {
-  .no-print, .site-header, .site-footer, .dukaan-banner, .faq, .ad-slot { display: none !important; }
+  .no-print, .site-header, .site-footer, .dukaan-banner, .faq, .ad-slot, .content { display: none !important; }
+  /* On a tool page with a printable area (invoice), print ONLY that area:
+     heading, subtitle, form, how-to/FAQ text, banners all stay off paper. */
+  .tool-page > :not(.print-area) { display: none !important; }
   body { background: #fff; }
   .wrap { max-width: none; padding: 0; }
-  .invoice-preview { border: 0; margin: 0; padding: 0; }
+  .invoice-preview { border: 0; margin: 0; padding: 12mm; }
   .print-area { display: block !important; }
 }
 @media screen {
