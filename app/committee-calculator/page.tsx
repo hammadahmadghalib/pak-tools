@@ -2,17 +2,19 @@ import type { Metadata } from "next";
 import AdSlot from "@/components/AdSlot";
 import CommitteeBanner from "@/components/CommitteeBanner";
 import Faq from "@/components/Faq";
+import RelatedTools from "@/components/RelatedTools";
 import ToolJsonLd from "@/components/ToolJsonLd";
 import CommitteeTool from "./CommitteeTool";
 
 const title = "Committee Calculator Pakistan — BC / Kameti Hisaab Calculator";
 const description =
-  "Committee calculator: members aur monthly qist se total pool, duration aur baari schedule calculate karein. BC/kameti ka hisaab Roman Urdu mein, bilkul free, no signup.";
+  "Committee calculator: members aur monthly qist se total pool, duration aur baari schedule calculate karein. BC/kameti ka hisaab Roman Urdu mein, bilkul free, no signup. HisabYaar par bilkul free, bina signup.";
 
 export const metadata: Metadata = {
   title,
   description,
   keywords: [
+    "hisabyaar committee calculator",
     "committee calculator",
     "committee calculator pakistan",
     "bc calculator",
@@ -34,7 +36,7 @@ export default function CommitteePage() {
       <p className="subtitle">
         Members ki tadaad, har mahina qist aur shuru ka mahina likhein — total pool,
         committee kitne mahinay chalegi aur har member ki baari kab aayegi, sab foran
-        calculate ho jayega.
+        calculate ho jayega. Yeh HisabYaar ka free tool hai.
       </p>
       <CommitteeTool />
       <AdSlot />
@@ -62,6 +64,7 @@ export default function CommitteePage() {
           sirf record hota hai. Pehle 14 din free try karein.
         </p>
       </div>
+      <RelatedTools slug="committee-calculator" />
       <Faq
         items={[
           {
