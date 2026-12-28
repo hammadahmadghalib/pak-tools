@@ -3,17 +3,19 @@ import Link from "next/link";
 import AdSlot from "@/components/AdSlot";
 import DukaanBanner from "@/components/DukaanBanner";
 import Faq from "@/components/Faq";
+import RelatedTools from "@/components/RelatedTools";
 import ToolJsonLd from "@/components/ToolJsonLd";
 import InstaTool from "./InstaTool";
 
 const title = "Instagram Free HD Video Downloader Without Watermark";
 const description =
-  "Instagram free HD video downloader without watermark — public Instagram Reel ya video ka link paste karein aur download instagram video HD quality mein, bina watermark, bina login. Free instagram reel downloader, mobile aur PC dono par.";
+  "Instagram free HD video downloader without watermark — public Instagram Reel ya video ka link paste karein aur download instagram video HD quality mein, bina watermark, bina login. Free instagram reel downloader, mobile aur PC dono par. HisabYaar par bilkul free, bina signup.";
 
 export const metadata: Metadata = {
   title,
   description,
   keywords: [
+    "hisabyaar instagram video downloader",
     "instagram free hd video downloader without watermark",
     "instagram video downloader",
     "instagram reel downloader",
@@ -35,7 +37,7 @@ export default function InstagramDownloaderPage() {
       <p className="subtitle">
         Kisi public Instagram Reel ya video ka link paste karein — yeh instagram video
         downloader aap ko HD quality mein video dega, bina kisi watermark ke aur bina
-        login kiye. Bilkul free, mobile aur computer dono par chalta hai.
+        login kiye. Bilkul free, mobile aur computer dono par chalta hai. Yeh HisabYaar ka free tool hai.
       </p>
       <InstaTool />
       <AdSlot />
@@ -72,6 +74,7 @@ export default function InstagramDownloaderPage() {
           hai.
         </p>
       </div>
+      <RelatedTools slug="instagram-video-downloader" />
       <Faq
         items={[
           {
