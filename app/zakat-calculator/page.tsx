@@ -3,17 +3,19 @@ import Link from "next/link";
 import AdSlot from "@/components/AdSlot";
 import DukaanBanner from "@/components/DukaanBanner";
 import Faq from "@/components/Faq";
+import RelatedTools from "@/components/RelatedTools";
 import ToolJsonLd from "@/components/ToolJsonLd";
 import ZakatTool from "./ZakatTool";
 
 const title = "Zakat Calculator Pakistan — Sona, Chandi, Cash Par Zakat";
 const description =
-  "Zakat calculator Pakistan: cash, bank balance, sona (tola/gram), chandi, dukaan stock aur udhaar se nisab check karke 2.5% zakat calculate karein. Roman Urdu mein, bilkul free.";
+  "Zakat calculator Pakistan: cash, bank balance, sona (tola/gram), chandi, dukaan stock aur udhaar se nisab check karke 2.5% zakat calculate karein. Roman Urdu mein, bilkul free. HisabYaar par bilkul free, bina signup.";
 
 export const metadata: Metadata = {
   title,
   description,
   keywords: [
+    "hisabyaar zakat calculator",
     "zakat calculator",
     "zakat calculator pakistan",
     "zakat kitni banti hai",
@@ -35,7 +37,7 @@ export default function ZakatPage() {
       <p className="subtitle">
         Cash, bank balance, sona, chandi, dukaan ka stock aur lena wala udhaar likhein,
         dena wala qarz minus karein — calculator nisab check karke batayega ke 2.5% zakat
-        kitni banti hai.
+        kitni banti hai. Yeh HisabYaar ka free tool hai.
       </p>
       <ZakatTool />
       <AdSlot />
@@ -71,6 +73,7 @@ export default function ZakatPage() {
           pension ya kisi khaas case mein apne mufti/aalim se zaroor mashwara karein.
         </p>
       </div>
+      <RelatedTools slug="zakat-calculator" />
       <Faq
         items={[
           {
