@@ -2,17 +2,19 @@ import type { Metadata } from "next";
 import AdSlot from "@/components/AdSlot";
 import DukaanBanner from "@/components/DukaanBanner";
 import Faq from "@/components/Faq";
+import RelatedTools from "@/components/RelatedTools";
 import ToolJsonLd from "@/components/ToolJsonLd";
 import ImageTool from "./ImageTool";
 
 const title = "Image Compressor Pakistan — Photo Size Kam Karein Free";
 const description =
-  "Image compressor online free: JPG/PNG photo ka size kam karein aur resize karein, bina upload kiye. Photo compress online — WhatsApp, form aur website ke liye.";
+  "Image compressor online free: JPG/PNG photo ka size kam karein aur resize karein, bina upload kiye. Photo compress online — WhatsApp, form aur website ke liye. HisabYaar par bilkul free, bina signup.";
 
 export const metadata: Metadata = {
   title,
   description,
   keywords: [
+    "hisabyaar image compressor",
     "image compressor online",
     "image size kam karo online",
     "photo compress online free",
@@ -32,7 +34,7 @@ export default function ImagePage() {
       <h1>Image Compressor — Photo Size Kam Karein</h1>
       <p className="subtitle">
         Photo select karein, quality aur width set karein, aur compressed photo download
-        kar lein. Photo aap ke browser mein hi compress hoti hai — server par upload nahi hoti.
+        kar lein. Photo aap ke browser mein hi compress hoti hai — server par upload nahi hoti. Yeh HisabYaar ka free tool hai.
       </p>
       <ImageTool />
       <AdSlot />
@@ -52,6 +54,7 @@ export default function ImagePage() {
           60% try karein.
         </p>
       </div>
+      <RelatedTools slug="image-compressor" />
       <Faq
         items={[
           {
