@@ -64,6 +64,13 @@ export const TOOLS: Tool[] = [
     icon: "🌙",
   },
   {
+    slug: "instagram-video-downloader",
+    name: "Instagram Video Downloader",
+    urdu: "Reel HD download karein, bina watermark",
+    desc: "Instagram free HD video downloader without watermark — public Reel ka link paste karein, HD video download karein. No login.",
+    icon: "📥",
+  },
+  {
     slug: "cgpa-calculator",
     name: "CGPA Calculator Pakistan",
     urdu: "Semester GPA aur overall CGPA nikalein",
