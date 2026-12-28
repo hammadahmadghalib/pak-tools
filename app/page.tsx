@@ -7,12 +7,27 @@ import { SITE_URL, TOOLS } from "@/lib/site";
 export default function HomePage() {
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: "HisabYaar",
-    url: SITE_URL,
-    inLanguage: ["en", "ur"],
-    description:
-      "HisabYaar — free online tools for Pakistan: invoice generator, salary tax calculator, age calculator, image compressor, profit margin calculator, committee calculator, zakat calculator, CGPA calculator, Instagram free HD video downloader without watermark.",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        name: "HisabYaar",
+        alternateName: ["Hisab Yaar", "hisabyaar.vercel.app"],
+        url: SITE_URL,
+        inLanguage: ["en", "ur"],
+        publisher: { "@id": `${SITE_URL}/#organization` },
+        description:
+          "HisabYaar — free online tools for Pakistan: invoice generator, salary tax calculator, age calculator, image compressor, profit margin calculator, committee calculator, zakat calculator, CGPA calculator, Instagram free HD video downloader without watermark.",
+      },
+      {
+        "@type": "Organization",
+        "@id": `${SITE_URL}/#organization`,
+        name: "HisabYaar",
+        alternateName: "Hisab Yaar",
+        url: SITE_URL,
+        logo: `${SITE_URL}/icon.svg`,
+      },
+    ],
   };
   return (
     <>
