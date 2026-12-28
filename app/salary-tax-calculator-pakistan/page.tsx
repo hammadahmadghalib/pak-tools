@@ -2,17 +2,19 @@ import type { Metadata } from "next";
 import AdSlot from "@/components/AdSlot";
 import DukaanBanner from "@/components/DukaanBanner";
 import Faq from "@/components/Faq";
+import RelatedTools from "@/components/RelatedTools";
 import ToolJsonLd from "@/components/ToolJsonLd";
 import TaxTool from "./TaxTool";
 
 const title = "Salary Tax Calculator Pakistan 2026-27 — FBR Income Tax Calculator";
 const description =
-  "Salary tax calculator Pakistan: FBR slabs tax year 2026-27 aur 2025-26 ke hisaab se monthly aur annual income tax calculate karein. Meri salary par kitna tax lagega — foran jawab.";
+  "Salary tax calculator Pakistan: FBR slabs tax year 2026-27 aur 2025-26 ke hisaab se monthly aur annual income tax calculate karein. Meri salary par kitna tax lagega — foran jawab. HisabYaar par bilkul free, bina signup.";
 
 export const metadata: Metadata = {
   title,
   description,
   keywords: [
+    "hisabyaar salary tax calculator",
     "salary tax calculator pakistan",
     "income tax calculator pakistan",
     "salary tax calculator pakistan 2026",
@@ -32,7 +34,7 @@ export default function TaxPage() {
       <h1>Salary Tax Calculator Pakistan</h1>
       <p className="subtitle">
         Apni monthly ya annual salary likhein aur FBR tax slabs ke hisaab se foran pata
-        karein ke kitna income tax lagega — tax year 2026-27 aur 2025-26 dono ke liye.
+        karein ke kitna income tax lagega — tax year 2026-27 aur 2025-26 dono ke liye. Yeh HisabYaar ka free tool hai.
       </p>
       <TaxTool />
       <AdSlot />
@@ -52,6 +54,7 @@ export default function TaxPage() {
           effective rate dikha deta hai.
         </p>
       </div>
+      <RelatedTools slug="salary-tax-calculator-pakistan" />
       <Faq
         items={[
           {
