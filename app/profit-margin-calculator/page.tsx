@@ -2,17 +2,19 @@ import type { Metadata } from "next";
 import AdSlot from "@/components/AdSlot";
 import DukaanBanner from "@/components/DukaanBanner";
 import Faq from "@/components/Faq";
+import RelatedTools from "@/components/RelatedTools";
 import ToolJsonLd from "@/components/ToolJsonLd";
 import ProfitTool from "./ProfitTool";
 
 const title = "Profit Margin Calculator — Munafa Calculator Pakistan";
 const description =
-  "Profit margin calculator: cost price aur selling price se profit, margin % aur markup % calculate karein. Munafa calculator dukaan-daron ke liye — kitne percent profit rakhoon?";
+  "Profit margin calculator: cost price aur selling price se profit, margin % aur markup % calculate karein. Munafa calculator dukaan-daron ke liye — kitne percent profit rakhoon? HisabYaar par bilkul free, bina signup.";
 
 export const metadata: Metadata = {
   title,
   description,
   keywords: [
+    "hisabyaar profit margin calculator",
     "profit margin calculator",
     "munafa calculator",
     "profit calculator pakistan",
@@ -31,7 +33,7 @@ export default function ProfitPage() {
       <h1>Profit Margin Calculator — Munafa Calculator</h1>
       <p className="subtitle">
         Khareed qeemat aur farokht qeemat likhein, foran pata karein har item par kitna
-        munafa hai, margin kitne percent hai aur markup kitna hai.
+        munafa hai, margin kitne percent hai aur markup kitna hai. Yeh HisabYaar ka free tool hai.
       </p>
       <ProfitTool />
       <AdSlot />
@@ -50,6 +52,7 @@ export default function ProfitPage() {
           aur udhaar ka record rakh sakte hain — pehle 2 din free try karein.
         </p>
       </div>
+      <RelatedTools slug="profit-margin-calculator" />
       <Faq
         items={[
           {
