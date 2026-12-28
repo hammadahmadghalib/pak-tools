@@ -2,17 +2,19 @@ import type { Metadata } from "next";
 import AdSlot from "@/components/AdSlot";
 import DukaanBanner from "@/components/DukaanBanner";
 import Faq from "@/components/Faq";
+import RelatedTools from "@/components/RelatedTools";
 import ToolJsonLd from "@/components/ToolJsonLd";
 import InvoiceTool from "./InvoiceTool";
 
 const title = "Invoice Generator Pakistan — Free Online Bill Maker";
 const description =
-  "Free invoice generator Pakistan: dukaan ka bill online banayein, items, tax, discount aur advance lagayein, print ya PDF save karein. Bill banane wala software, bina signup.";
+  "Free invoice generator Pakistan: dukaan ka bill online banayein, items, tax, discount aur advance lagayein, print ya PDF save karein. Bill banane wala software, bina signup. HisabYaar par bilkul free, bina signup.";
 
 export const metadata: Metadata = {
   title,
   description,
   keywords: [
+    "hisabyaar invoice generator",
     "invoice generator pakistan",
     "invoice generator online free",
     "online bill maker pakistan",
@@ -32,7 +34,7 @@ export default function InvoicePage() {
       <h1>Invoice Generator Pakistan — Free Online Bill Maker</h1>
       <p className="subtitle">
         Dukaan ka bill online banayein: shop aur customer ka naam likhein, items add karein,
-        discount/tax lagayein aur print ya PDF save kar lein. Bilkul free, signup nahi chahiye.
+        discount/tax lagayein aur print ya PDF save kar lein. Bilkul free, signup nahi chahiye. Yeh HisabYaar ka free tool hai.
       </p>
       <InvoiceTool />
       <AdSlot />
@@ -53,6 +55,7 @@ export default function InvoicePage() {
           bhi chahiye to Dukaan Bill software try karein — pehle 2 din free.
         </p>
       </div>
+      <RelatedTools slug="invoice-generator" />
       <Faq
         items={[
           {
