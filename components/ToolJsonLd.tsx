@@ -18,6 +18,8 @@ export default function ToolJsonLd({
     applicationCategory: "UtilitiesApplication",
     operatingSystem: "Any (web browser)",
     inLanguage: ["en", "ur"],
+    isPartOf: { "@type": "WebSite", name: "HisabYaar", url: SITE_URL },
+    publisher: { "@type": "Organization", name: "HisabYaar", url: SITE_URL },
     offers: { "@type": "Offer", price: "0", priceCurrency: "PKR" },
   };
   return (
