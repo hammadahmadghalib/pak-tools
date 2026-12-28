@@ -2,17 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import AdSlot from "@/components/AdSlot";
 import Faq from "@/components/Faq";
+import RelatedTools from "@/components/RelatedTools";
 import ToolJsonLd from "@/components/ToolJsonLd";
 import CgpaTool from "./CgpaTool";
 
 const title = "CGPA Calculator Pakistan — GPA / CGPA 4.0 Scale";
 const description =
-  "CGPA calculator Pakistan: subjects ke credit hours aur grades se semester GPA aur overall CGPA (4.0 scale) calculate karein, percentage andaaza ke saath. Students ke liye free, no signup.";
+  "CGPA calculator Pakistan: subjects ke credit hours aur grades se semester GPA aur overall CGPA (4.0 scale) calculate karein, percentage andaaza ke saath. Students ke liye free, no signup. HisabYaar par bilkul free, bina signup.";
 
 export const metadata: Metadata = {
   title,
   description,
   keywords: [
+    "hisabyaar cgpa calculator",
     "cgpa calculator",
     "cgpa calculator pakistan",
     "gpa calculator",
@@ -33,7 +35,7 @@ export default function CgpaPage() {
       <h1>CGPA Calculator — Semester GPA Aur Overall CGPA</h1>
       <p className="subtitle">
         Har subject ke credit hours aur grade select karein — semester GPA foran ban
-        jayega. Pichla CGPA likh dein to overall CGPA bhi calculate ho jayega.
+        jayega. Pichla CGPA likh dein to overall CGPA bhi calculate ho jayega. Yeh HisabYaar ka free tool hai.
       </p>
       <CgpaTool />
       <AdSlot />
@@ -62,6 +64,7 @@ export default function CgpaPage() {
           <Link href="/age-calculator">age calculator</Link> bhi use karein.
         </p>
       </div>
+      <RelatedTools slug="cgpa-calculator" />
       <Faq
         items={[
           {
