@@ -2,17 +2,19 @@ import type { Metadata } from "next";
 import AdSlot from "@/components/AdSlot";
 import DukaanBanner from "@/components/DukaanBanner";
 import Faq from "@/components/Faq";
+import RelatedTools from "@/components/RelatedTools";
 import ToolJsonLd from "@/components/ToolJsonLd";
 import AgeTool from "./AgeTool";
 
 const title = "Age Calculator Pakistan — Date of Birth Se Umar Nikalein";
 const description =
-  "Age calculator: date of birth se exact umar years, months aur days mein nikalein. Meri umar kitni hai — CNIC, school admission aur job form ke liye free tool.";
+  "Age calculator: date of birth se exact umar years, months aur days mein nikalein. Meri umar kitni hai — CNIC, school admission aur job form ke liye free tool. HisabYaar par bilkul free, bina signup.";
 
 export const metadata: Metadata = {
   title,
   description,
   keywords: [
+    "hisabyaar age calculator",
     "age calculator",
     "meri umar kitni hai calculator",
     "date of birth se age nikalo",
@@ -31,7 +33,7 @@ export default function AgePage() {
       <h1>Age Calculator — Umar Nikalein</h1>
       <p className="subtitle">
         Apni date of birth select karein aur exact umar saal, mahine aur din mein pata
-        karein. Kisi khaas date par age chahiye to woh date bhi chun sakte hain.
+        karein. Kisi khaas date par age chahiye to woh date bhi chun sakte hain. Yeh HisabYaar ka free tool hai.
       </p>
       <AgeTool />
       <AdSlot />
@@ -45,6 +47,7 @@ export default function AgePage() {
           <li>Agli salgirah mein kitne din reh gaye</li>
         </ul>
       </div>
+      <RelatedTools slug="age-calculator" />
       <Faq
         items={[
           {
