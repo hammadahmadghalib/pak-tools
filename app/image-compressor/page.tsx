@@ -54,6 +54,11 @@ export default function ImagePage() {
           60% try karein.
         </p>
       </div>
+      <div className="content">
+        <p>
+          HisabYaar Image Compressor Pakistan ke logon ke liye banaya gaya hai — HisabYaar par yeh tool bilkul free hai, bina signup, aur mobile par bhi asaani se chalta hai.
+        </p>
+      </div>
       <RelatedTools slug="image-compressor" />
       <Faq
         items={[
