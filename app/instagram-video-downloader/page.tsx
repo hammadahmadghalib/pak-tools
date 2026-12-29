@@ -74,6 +74,11 @@ export default function InstagramDownloaderPage() {
           hai.
         </p>
       </div>
+      <div className="content">
+        <p>
+          HisabYaar Instagram Video Downloader Pakistan ke logon ke liye banaya gaya hai — HisabYaar par yeh tool bilkul free hai, bina signup, aur mobile par bhi asaani se chalta hai.
+        </p>
+      </div>
       <RelatedTools slug="instagram-video-downloader" />
       <Faq
         items={[
