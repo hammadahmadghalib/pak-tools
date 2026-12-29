@@ -73,6 +73,11 @@ export default function ZakatPage() {
           pension ya kisi khaas case mein apne mufti/aalim se zaroor mashwara karein.
         </p>
       </div>
+      <div className="content">
+        <p>
+          HisabYaar Zakat Calculator Pakistan ke logon ke liye banaya gaya hai — HisabYaar par yeh tool bilkul free hai, bina signup, aur mobile par bhi asaani se chalta hai.
+        </p>
+      </div>
       <RelatedTools slug="zakat-calculator" />
       <Faq
         items={[
