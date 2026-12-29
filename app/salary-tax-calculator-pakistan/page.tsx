@@ -54,6 +54,11 @@ export default function TaxPage() {
           effective rate dikha deta hai.
         </p>
       </div>
+      <div className="content">
+        <p>
+          HisabYaar Salary Tax Calculator Pakistan ke logon ke liye banaya gaya hai — HisabYaar par yeh tool bilkul free hai, bina signup, aur mobile par bhi asaani se chalta hai.
+        </p>
+      </div>
       <RelatedTools slug="salary-tax-calculator-pakistan" />
       <Faq
         items={[
