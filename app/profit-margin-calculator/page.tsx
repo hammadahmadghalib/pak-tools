@@ -52,6 +52,11 @@ export default function ProfitPage() {
           aur udhaar ka record rakh sakte hain — pehle 2 din free try karein.
         </p>
       </div>
+      <div className="content">
+        <p>
+          HisabYaar Profit Margin Calculator Pakistan ke logon ke liye banaya gaya hai — HisabYaar par yeh tool bilkul free hai, bina signup, aur mobile par bhi asaani se chalta hai.
+        </p>
+      </div>
       <RelatedTools slug="profit-margin-calculator" />
       <Faq
         items={[
