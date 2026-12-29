@@ -89,12 +89,16 @@ export default function BgTool() {
       const removeBackground = mod.removeBackground || mod.default;
       if (!removeBackground) throw new Error("LIB_LOAD");
 
-      const blob = await removeBackground(file, {
-        // Model + WASM resources live on imgly's CDN; set explicitly so a
-        // CDN bundle never guesses the wrong path.
-        publicPath:
-          "https://staticimgly.com/@imgly/background-removal-data/1.7.0/dist/",
-        model: "isnet_fp16",
+      // Model files are served from OUR OWN domain via /api/bg-model/
+      // (proxy to imgly's CDN with hard caching). Direct staticimgly.com
+      // downloads failed on real Pakistani mobile networks.
+      // Model: isnet_quint8 (~42 MB) instead of isnet_fp16 (~84 MB) —
+      // half the first download, quality verified on a real photo.
+      const config = {
+        publicPath: `${window.location.origin}/api/bg-model/`,
+        model: "isnet_quint8",
+        // Main thread: worker-blob loading fails on some mobile browsers.
+        proxyToWorker: false,
         output: { format: "image/png", quality: 1, type: "foreground" },
         progress: (key: string, current: number, total: number) => {
           if (total > 0) {
@@ -107,7 +111,25 @@ export default function BgTool() {
             );
           }
         },
-      });
+      };
+      // Auto-retry: a dropped chunk on a slow connection should not kill
+      // the whole attempt. Already-downloaded chunks come from cache.
+      let blob: Blob | null = null;
+      let lastErr: unknown = null;
+      for (let attempt = 1; attempt <= 3 && !blob; attempt++) {
+        try {
+          if (attempt > 1) {
+            setProgressText(
+              `Download ruk gaya tha, dobara koshish ho rahi hai (${attempt}/3)…`
+            );
+            await new Promise((r) => setTimeout(r, 1500 * attempt));
+          }
+          blob = await removeBackground(file, config);
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      if (!blob) throw lastErr instanceof Error ? lastErr : new Error("fetch");
       resultBlobRef.current = blob;
       setResultSize(blob.size);
       setResultUrl(URL.createObjectURL(blob));
