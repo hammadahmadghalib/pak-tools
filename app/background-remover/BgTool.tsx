@@ -34,6 +34,7 @@ export default function BgTool() {
   const [customColor, setCustomColor] = useState("#0a6b3a");
   const [dragOver, setDragOver] = useState(false);
   const resultBlobRef = useRef<Blob | null>(null);
+  const lastFileRef = useRef<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -56,6 +57,7 @@ export default function BgTool() {
       setError("Photo bohat bari hai (20 MB se zyada). Pehle image compressor se size kam kar lein.");
       return;
     }
+    lastFileRef.current = file;
     setFileName(file.name.replace(/\.[^.]+$/, "") || "photo");
     const url = URL.createObjectURL(file);
     setOriginalUrl(url);
@@ -69,13 +71,29 @@ export default function BgTool() {
       if (bmp) setDims({ w: bmp.width, h: bmp.height });
 
       // Dynamic CDN import (kept out of the bundle; loaded only on this page).
+      // NOTE: the jsDelivr +esm bundle has NO default export — the function
+      // is the named export `removeBackground`. (Using mod.default was the
+      // bug that made every attempt fail.)
       const importModule = new Function("u", "return import(u)") as (
         u: string
-      ) => Promise<{ default: (img: Blob, config: unknown) => Promise<Blob> }>;
-      const mod = await importModule(LIB_URL);
-      const removeBackground = mod.default;
+      ) => Promise<{
+        removeBackground?: (img: Blob, config: unknown) => Promise<Blob>;
+        default?: (img: Blob, config: unknown) => Promise<Blob>;
+      }>;
+      let mod;
+      try {
+        mod = await importModule(LIB_URL);
+      } catch {
+        throw new Error("LIB_LOAD");
+      }
+      const removeBackground = mod.removeBackground || mod.default;
+      if (!removeBackground) throw new Error("LIB_LOAD");
 
       const blob = await removeBackground(file, {
+        // Model + WASM resources live on imgly's CDN; set explicitly so a
+        // CDN bundle never guesses the wrong path.
+        publicPath:
+          "https://staticimgly.com/@imgly/background-removal-data/1.7.0/dist/",
         model: "isnet_fp16",
         output: { format: "image/png", quality: 1, type: "foreground" },
         progress: (key: string, current: number, total: number) => {
@@ -95,9 +113,14 @@ export default function BgTool() {
       setResultUrl(URL.createObjectURL(blob));
       setProgressText("");
       setProgressPct(null);
-    } catch {
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "";
       setError(
-        "Background remove nahi ho saka. Internet check karke dobara try karein — pehli dafa AI model download hota hai, slow internet par waqt lagta hai. Photo saaf aur roshan ho to result behtar aata hai."
+        msg === "LIB_LOAD"
+          ? "AI tool load nahi ho saka — internet connection check karke Dobara Try dabayein. Pehli dafa AI model download hota hai, slow internet par 1-2 minute lag sakte hain."
+          : /fetch|network|load|wasm|resource|publicPath/i.test(msg)
+            ? "AI model download nahi ho saka — internet check karke Dobara Try dabayein. Model sirf pehli dafa download hota hai, phir cache ho jata hai."
+            : "Is photo par background remove nahi ho saka. Saaf, roshan photo try karein jismein shakhs/cheez wazeh nazar aaye, ya Dobara Try dabayein."
       );
       setProgressText("");
       setProgressPct(null);
@@ -223,9 +246,22 @@ export default function BgTool() {
       ) : null}
 
       {error ? (
-        <p className="error-text" role="alert" style={{ marginTop: 14 }}>
-          {error}
-        </p>
+        <div style={{ marginTop: 14 }}>
+          <p className="error-text" role="alert">
+            {error}
+          </p>
+          {lastFileRef.current && !processing ? (
+            <button
+              className="btn btn-small"
+              type="button"
+              onClick={() =>
+                lastFileRef.current && processFile(lastFileRef.current)
+              }
+            >
+              🔄 Dobara Try Karein
+            </button>
+          ) : null}
+        </div>
       ) : null}
 
       {originalUrl && !resultUrl && !processing ? (
