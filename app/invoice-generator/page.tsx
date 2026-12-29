@@ -55,6 +55,11 @@ export default function InvoicePage() {
           bhi chahiye to Dukaan Bill software try karein — pehle 2 din free.
         </p>
       </div>
+      <div className="content">
+        <p>
+          HisabYaar Invoice Generator Pakistan ke logon ke liye banaya gaya hai — HisabYaar par yeh tool bilkul free hai, bina signup, aur mobile par bhi asaani se chalta hai.
+        </p>
+      </div>
       <RelatedTools slug="invoice-generator" />
       <Faq
         items={[
