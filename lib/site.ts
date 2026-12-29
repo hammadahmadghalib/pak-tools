@@ -77,7 +77,29 @@ export const TOOLS: Tool[] = [
     desc: "Subjects ke credit hours aur grades se GPA/CGPA (4.0 scale) aur percentage andaaza calculate karein.",
     icon: "🎓",
   },
+  {
+    slug: "background-remover",
+    name: "Background Remover Free HD",
+    urdu: "Photo ka background remove karein, free HD",
+    desc: "HisabYaar Background Remover — photo ka background hata kar transparent HD PNG banayein, white/blue background bhi. Photo upload nahi hoti.",
+    icon: "✂️",
+  },
+  {
+    slug: "passport-size-photo-maker",
+    name: "Passport Size Photo Maker",
+    urdu: "35x45mm passport photo ghar baithe banayein",
+    desc: "HisabYaar Passport Size Photo Maker — 35x45mm photo, white/blue background aur A4 print sheet 8 copies, bilkul free.",
+    icon: "🪪",
+  },
+  {
+    slug: "tiktok-video-downloader",
+    name: "TikTok Video Downloader",
+    urdu: "TikTok video bina watermark HD download",
+    desc: "HisabYaar TikTok Video Downloader — public TikTok video bina watermark HD quality mein download karein. No login.",
+    icon: "🎵",
+  },
 ];
+
 
 export function formatRs(n: number): string {
   if (!isFinite(n)) return "Rs. 0";
