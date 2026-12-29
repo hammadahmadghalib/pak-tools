@@ -47,6 +47,11 @@ export default function AgePage() {
           <li>Agli salgirah mein kitne din reh gaye</li>
         </ul>
       </div>
+      <div className="content">
+        <p>
+          HisabYaar Age Calculator Pakistan ke logon ke liye banaya gaya hai — HisabYaar par yeh tool bilkul free hai, bina signup, aur mobile par bhi asaani se chalta hai.
+        </p>
+      </div>
       <RelatedTools slug="age-calculator" />
       <Faq
         items={[
