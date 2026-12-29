@@ -64,6 +64,11 @@ export default function CgpaPage() {
           <Link href="/age-calculator">age calculator</Link> bhi use karein.
         </p>
       </div>
+      <div className="content">
+        <p>
+          HisabYaar CGPA Calculator Pakistan ke logon ke liye banaya gaya hai — HisabYaar par yeh tool bilkul free hai, bina signup, aur mobile par bhi asaani se chalta hai.
+        </p>
+      </div>
       <RelatedTools slug="cgpa-calculator" />
       <Faq
         items={[
