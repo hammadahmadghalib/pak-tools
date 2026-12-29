@@ -64,6 +64,11 @@ export default function CommitteePage() {
           sirf record hota hai. Pehle 14 din free try karein.
         </p>
       </div>
+      <div className="content">
+        <p>
+          HisabYaar Committee Calculator Pakistan ke logon ke liye banaya gaya hai — HisabYaar par yeh tool bilkul free hai, bina signup, aur mobile par bhi asaani se chalta hai.
+        </p>
+      </div>
       <RelatedTools slug="committee-calculator" />
       <Faq
         items={[
