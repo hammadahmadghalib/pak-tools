@@ -98,6 +98,13 @@ export const TOOLS: Tool[] = [
     desc: "HisabYaar TikTok Video Downloader — public TikTok video bina watermark HD quality mein download karein. No login.",
     icon: "🎵",
   },
+  {
+    slug: "image-to-text-converter",
+    name: "Image to Text Converter",
+    urdu: "Photo se text nikalein, bina type kiye",
+    desc: "HisabYaar Image to Text Converter — image to text free online, photo se English/Urdu text nikalein, copy ya .txt download. Photo upload nahi hoti.",
+    icon: "🔤",
+  },
 ];
 
 
