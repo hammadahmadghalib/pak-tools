@@ -5,7 +5,7 @@ import { NextRequest, NextResponse } from "next/server";
 // Why: the model chunks live on staticimgly.com, which can be slow or
 // unreachable on some Pakistani mobile networks — Hamad's phone failed to
 // download the model from there. Serving the same files from our own domain
-// (hisabyaar.vercel.app) removes that third-party dependency. Files are
+// (pak-tools.vercel.app) removes that third-party dependency. Files are
 // immutable (content-hash names), so they cache hard at the edge and in the
 // visitor's browser: the model downloads once, then works from cache.
 //
