@@ -70,11 +70,20 @@ export default function ImageToTextPage() {
         </ul>
         <h2>Behtar result ke liye tips</h2>
         <p>
-          Saaf, roshan aur seedhi photo best result deti hai — text bara aur wazeh ho,
-          photo dhundli ya terhi na ho. English printed text sab se zyada accurate
-          aata hai. Urdu printed text par bhi kaam karta hai lekin English jitna
-          accurate nahi hota, is liye Urdu text ek dafa check kar lein. Haath ki
-          likhai (handwriting) par result kamzor ho sakta hai. Photo ka size kam karna
+          Document ko <strong>qareeb se</strong> photo lein taake woh poora frame
+          bhar le — door se li gayi choti photo mein akshar bohat chotay ho jate
+          hain. Photo <strong>seedhi</strong> aur <strong>roshni</strong> mein ho,
+          peeche <strong>saada background</strong> ho: pattern wala kapra ya
+          design wali chaadar OCR ko text lag sakti hai aur garbage akshar aa
+          sakte hain. Tool khud document wala hissa crop karke photo saaf aur
+          bari kar deta hai, lekin asal photo achi ho to result sab se best aata
+          hai. CNIC, domicile jaisay document ke liye{" "}
+          <strong>English + Urdu dono</strong> wala option chunein. English
+          printed text sab se zyada accurate aata hai. Urdu printed text par bhi
+          kaam karta hai lekin English jitna accurate nahi hota, is liye Urdu
+          text ek dafa check kar lein. Haath ki likhai (handwriting) aur stamp
+          (mohar) OCR sahi nahi parh sakta. Accuracy andaaza kam aaye to text
+          lazmi check karein aur behtar photo se dobara try karein. Photo ka size kam karna
           ho to <Link href="/image-compressor">image compressor</Link> free hai, aur
           photo ka background hatana ho to{" "}
           <Link href="/background-remover">background remover</Link> bhi HisabYaar par
