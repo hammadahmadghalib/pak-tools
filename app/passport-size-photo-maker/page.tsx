@@ -34,9 +34,9 @@ export default function PassportPhotoPage() {
       <h1>Passport Size Photo Maker Free — 35x45mm Photo Online</h1>
       <p className="subtitle">
         HisabYaar Passport Size Photo Maker se ghar baithe 35×45mm ki passport photo
-        banayein — photo select karein, chehra guide mein set karein, aur ek photo ya
-        print sheet (A4 par 8 copies) download kar lein. Studio jane ki zaroorat nahi.
-        Yeh HisabYaar ka free tool hai.
+        banayein — bas photo select karein, chehra khud detect hokar automatic
+        passport size mein set ho jayega. Formal kapray (suit/shirt) aur AI background
+        white/blue karne ka option bhi hai. Yeh HisabYaar ka free tool hai.
       </p>
       <PassportTool />
       <AdSlot />
@@ -45,11 +45,12 @@ export default function PassportPhotoPage() {
         <h2>HisabYaar par passport size photo kese banayein?</h2>
         <p>
           <strong>1)</strong> Apni saaf, seedhi (front) photo select karein.{" "}
-          <strong>2)</strong> Photo ko drag aur zoom karke chehra green guide lines ke
-          andar layein — aankhein darmiyan wali line par, kandhay neeche wali line ke
-          aas paas. <strong>3)</strong> Background rang chunein (white ya blue aam tor
-          par chalta hai) aur ek photo ya poori print sheet download kar lein. HisabYaar
-          par yeh sab bilkul free hai, koi signup nahi.
+          <strong>2)</strong> Chehra automatic detect hokar photo khud 35×45mm size
+          mein set ho jayegi — drag/zoom ki zaroorat nahi (manual adjust backup mein
+          maujood hai). <strong>3)</strong> Chahein to formal kapray (suit, shirt,
+          blazer) lagayein aur AI se background white/blue kar lein, phir ek photo ya
+          poori print sheet download kar lein. HisabYaar par yeh sab bilkul free hai,
+          koi signup nahi.
         </p>
         <h2>35x45mm size kyun?</h2>
         <p>
@@ -61,8 +62,10 @@ export default function PassportPhotoPage() {
         <h2>Passport Size Photo Maker — features</h2>
         <ul>
           <li>35×45mm (413×531px, 300dpi) exact passport size, print-ready quality</li>
-          <li>Chehray ki guide lines, drag aur zoom se photo sahi jagah set karein</li>
-          <li>White, blue, halka blue ya apna background rang</li>
+          <li>Automatic chehra detection — photo khud passport rules ke mutabiq crop hoti hai</li>
+          <li>Formal kapray options: suit + tie, shirt, women blazer (graphic overlay)</li>
+          <li>AI background remove karke white, blue, red ya apna rang</li>
+          <li>Auto roshni/contrast, manual drag/zoom backup mein</li>
           <li>A4 print sheet par 8 copies, 4×6 inch par 6 copies</li>
           <li>Photo upload nahi hoti, bina signup, bilkul free</li>
         </ul>
@@ -75,10 +78,12 @@ export default function PassportPhotoPage() {
         </p>
         <h2>Background white ya blue karna ho to?</h2>
         <p>
-          Agar aap ki photo ke peeche deewaar ya koi aur background hai, pehle HisabYaar{" "}
-          <Link href="/background-remover">Background Remover</Link> se background hata
-          kar transparent photo bana lein, phir wohi photo yahan select karke white ya
-          blue background laga lein — bilkul studio jaisi photo, HisabYaar par free.
+          Agar aap ki photo ke peeche deewaar ya koi aur background hai to isi tool
+          mein "AI se Background Remove Karein" wala button dabayein — background hat
+          jayega aur white/blue jo rang chunein ge wohi lag jayega. Pehli dafa AI model
+          takreeban 42 MB download hota hai, is liye WiFi behtar hai; phir cache ho
+          jata hai. Alag se HisabYaar{" "}
+          <Link href="/background-remover">Background Remover</Link> bhi maujood hai.
           Photo ka size kam karna ho to HisabYaar{" "}
           <Link href="/image-compressor">Image Compressor</Link> bhi maujood hai.
         </p>
@@ -96,7 +101,7 @@ export default function PassportPhotoPage() {
           },
           {
             q: "Passport photo online Pakistan — background white ho ya blue?",
-            a: "Zyada tar formon par white ya halka blue background chalta hai, kuch par blue lazmi hota hai. Form ki hidayat parh lein. HisabYaar par dono rang milte hain — pehle HisabYaar Background Remover se background hata lein, phir yahan rang laga lein.",
+            a: "Zyada tar formon par white ya halka blue background chalta hai, kuch par blue lazmi hota hai. Form ki hidayat parh lein. Isi tool mein AI background remove karke white/blue rang lag sakta hai.",
           },
           {
             q: "Print sheet print kese karoon ke size ghalat na ho?",
@@ -108,7 +113,11 @@ export default function PassportPhotoPage() {
           },
           {
             q: "Chehra photo mein kitna bara hona chahiye?",
-            a: "Chehra photo ki oonchai ka takreeban 70-80% hona chahiye, sar ke upar thori si jagah aur kandhay nazar aayein. HisabYaar tool ki green guide lines isi liye di gayi hain — chehra oval ke andar rakhein.",
+            a: "Chehra photo ki oonchai ka takreeban 70-80% hona chahiye, sar ke upar thori si jagah aur kandhay nazar aayein. HisabYaar tool chehra automatic detect karke yehi setting khud laga deta hai; zaroorat ho to manual drag/zoom bhi maujood hai.",
+          },
+          {
+            q: "Kya kapray asal mein badal jate hain?",
+            a: "Nahi, suit/shirt/blazer graphic overlay hain jo kandhon par lagte hain — kuch photos par graphic nazar aa sakta hai. Sarkari form ke liye asal formal kapron wali photo hi sab se best hai; ye option aam istemal ke liye hai.",
           },
         ]}
       />
