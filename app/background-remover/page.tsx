@@ -65,6 +65,11 @@ export default function BackgroundRemoverPage() {
           <li>Photo server par upload nahi hoti — AI browser mein chalta hai, privacy mehfooz</li>
           <li>Mobile aur PC dono par, bina signup, bilkul free</li>
           <li>Product photo, passport photo aur social media cut-out ke liye best</li>
+          <li>
+            Note: AI kabhi kabhi jism ka koi hissa (haath/baazu) galti se kaat
+            sakta hai jab us ka rang background se milta ho — download se pehle
+            result ek dafa check kar lein
+          </li>
         </ul>
         <h2>Kis kaam aata hai yeh transparent background maker?</h2>
         <p>

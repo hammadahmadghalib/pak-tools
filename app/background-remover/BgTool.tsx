@@ -15,6 +15,110 @@ const BG_COLORS: Record<Exclude<BgChoice, "transparent" | "custom">, string> = {
   red: "#c53030",
 };
 
+// AI mask refine: chota model (isnet_quint8) kabhi jism ke hisay (haath,
+// baazu) ko aadha transparent ya ghayab kar deta hai jab un ka rang
+// background/kapron se milta ho (Hamad ki photo mein god wala haath kat
+// gaya tha). Asal test mein dahina hissa alpha ~159/255 aaya — matlab
+// model ko shak tha, hissa tha lekin kamzor. Is liye:
+// 1) Alpha boost (gamma 0.55): kamzor foreground solid ho jata hai,
+//    background ka alpha ~0 rehta hai (6 se neeche noise saaf).
+// 2) Morphological closing: choti katauti/gap bhar jata hai.
+// 3) Hole fill: foreground se ghira transparent hissa (masalan god mein
+//    haath) asal photo ke rang ke saath wapas aa jata hai — is liye
+//    output asal photo ke RGB + refined alpha se banta hai, kyunke
+//    model ke result mein transparent jagah ka rang kharab hota hai.
+async function refineResult(original: Blob, result: Blob): Promise<Blob> {
+  const [origBmp, resBmp] = await Promise.all([
+    createImageBitmap(original),
+    createImageBitmap(result),
+  ]);
+  const w = resBmp.width;
+  const h = resBmp.height;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return result;
+  ctx.drawImage(origBmp, 0, 0, w, h);
+  const origData = ctx.getImageData(0, 0, w, h);
+  ctx.clearRect(0, 0, w, h);
+  ctx.drawImage(resBmp, 0, 0, w, h);
+  const resData = ctx.getImageData(0, 0, w, h);
+  const n = w * h;
+  const alpha = new Float32Array(n);
+  const binary = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    const a = resData.data[i * 4 + 3];
+    const boosted = a < 6 ? 0 : 255 * Math.pow(a / 255, 0.55);
+    alpha[i] = boosted;
+    binary[i] = boosted > 128 ? 1 : 0;
+  }
+  // Closing (dilate phir erode), separable sliding window — bari photo
+  // par bhi tez. Radius photo ke size ke hisaab se, zyada se zyada 10.
+  const r = Math.max(2, Math.min(10, Math.round(Math.min(w, h) * 0.008)));
+  const morph = (src: Uint8Array, dilate: boolean) => {
+    const tmp = new Uint8Array(n);
+    const out = new Uint8Array(n);
+    const pass = (
+      get: (a: number, b: number) => number,
+      set: (a: number, b: number, v: number) => void,
+      outer: number,
+      inner: number
+    ) => {
+      for (let o = 0; o < outer; o++) {
+        let sum = 0;
+        for (let i = -r; i <= r; i++)
+          sum += get(o, Math.max(0, Math.min(inner - 1, i)));
+        for (let i = 0; i < inner; i++) {
+          set(o, i, dilate ? (sum > 0 ? 1 : 0) : sum === 2 * r + 1 ? 1 : 0);
+          sum -= get(o, Math.max(0, i - r));
+          sum += get(o, Math.min(inner - 1, i + r + 1));
+        }
+      }
+    };
+    pass((y, x) => src[y * w + x], (y, x, v) => (tmp[y * w + x] = v), h, w);
+    pass((x, y) => tmp[y * w + x], (x, y, v) => (out[y * w + x] = v), w, h);
+    return out;
+  };
+  const closed = morph(morph(binary, true), false);
+  // Hole fill: border se flood fill, jo transparent hissa border tak
+  // nahi pohanchta woh foreground se ghira hua hai — wapas bhar do.
+  const seen = new Uint8Array(n);
+  const stack: number[] = [];
+  const push = (i: number) => {
+    if (!seen[i] && !closed[i]) {
+      seen[i] = 1;
+      stack.push(i);
+    }
+  };
+  for (let x = 0; x < w; x++) {
+    push(x);
+    push((h - 1) * w + x);
+  }
+  for (let y = 0; y < h; y++) {
+    push(y * w);
+    push(y * w + w - 1);
+  }
+  while (stack.length) {
+    const i = stack.pop() as number;
+    const x = i % w;
+    if (x > 0) push(i - 1);
+    if (x < w - 1) push(i + 1);
+    if (i >= w) push(i - w);
+    if (i < n - w) push(i + w);
+  }
+  for (let i = 0; i < n; i++) {
+    let a = alpha[i];
+    if (closed[i]) a = Math.max(a, 235);
+    if (!closed[i] && !seen[i]) a = 255; // ghira hua hissa (haath waghera)
+    origData.data[i * 4 + 3] = Math.round(a);
+  }
+  ctx.putImageData(origData, 0, 0);
+  return new Promise<Blob>((resolve) =>
+    canvas.toBlob((b) => resolve(b ?? result), "image/png")
+  );
+}
+
 function formatSize(bytes: number): string {
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -185,6 +289,9 @@ export default function BgTool() {
         }
       }
       if (!blob) throw lastErr instanceof Error ? lastErr : new Error("fetch");
+      // Kamzor/ghira hua foreground (haath waghera) wapas solid karo.
+      // Refine fail ho to asal result hi dikhao, tool na ruke.
+      blob = await refineResult(file, blob).catch(() => blob as Blob);
       resultBlobRef.current = blob;
       setResultSize(blob.size);
       const rUrl = URL.createObjectURL(blob);
@@ -436,7 +543,9 @@ export default function BgTool() {
           </button>
           <p className="hint">
             Doosri photo ke liye upar se nayi photo select karein — model cache ho
-            chuka hai, ab tez hoga.
+            chuka hai, ab tez hoga. Note: AI kabhi kabhi jism ka koi hissa
+            (haath/baazu) galti se kaat sakta hai jab us ka rang background se
+            milta ho — download se pehle result ek dafa check kar lein.
           </p>
         </div>
       ) : null}
