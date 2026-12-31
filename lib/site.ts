@@ -85,13 +85,6 @@ export const TOOLS: Tool[] = [
     icon: "✂️",
   },
   {
-    slug: "passport-size-photo-maker",
-    name: "Passport Size Photo Maker",
-    urdu: "35x45mm passport photo ghar baithe banayein",
-    desc: "HisabYaar Passport Size Photo Maker — 35x45mm photo, white/blue background aur A4 print sheet 8 copies, bilkul free.",
-    icon: "🪪",
-  },
-  {
     slug: "tiktok-video-downloader",
     name: "TikTok Video Downloader",
     urdu: "TikTok video bina watermark HD download",
