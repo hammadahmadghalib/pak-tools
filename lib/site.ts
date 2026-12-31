@@ -98,6 +98,13 @@ export const TOOLS: Tool[] = [
     desc: "HisabYaar Image to Text Converter — image to text free online, photo se English/Urdu text nikalein, copy ya .txt download. Photo upload nahi hoti.",
     icon: "🔤",
   },
+  {
+    slug: "qr-code-generator",
+    name: "QR Code Generator Free",
+    urdu: "WhatsApp, WiFi aur link ka QR banayein",
+    desc: "HisabYaar QR Code Generator Free — link, WhatsApp number, WiFi aur text ka QR code logo ke saath banayein, HD PNG/SVG download. Bina signup.",
+    icon: "🔳",
+  },
 ];
 
 
