@@ -9,7 +9,7 @@ const NISAB_GOLD_TOLA = 7.5;
 const NISAB_SILVER_TOLA = 52.5;
 
 function num(v: string): number {
-  const n = parseFloat(v);
+  const n = parseFloat(v.replace(/,/g, ""));
   return isFinite(n) && n > 0 ? n : 0;
 }
 
