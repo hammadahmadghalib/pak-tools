@@ -50,7 +50,14 @@ export default function ImageTool() {
     setBusy(true);
     setError("");
     try {
-      const bitmap = await createImageBitmap(file);
+      // Respect phone-photo EXIF orientation so portrait photos do not come
+      // out sideways; fall back to plain decode where the option is unsupported.
+      let bitmap: ImageBitmap;
+      try {
+        bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+      } catch {
+        bitmap = await createImageBitmap(file);
+      }
       const limit = parseInt(maxWidth, 10);
       const scale = isFinite(limit) && limit > 0 && bitmap.width > limit ? limit / bitmap.width : 1;
       const width = Math.max(1, Math.round(bitmap.width * scale));
@@ -70,7 +77,10 @@ export default function ImageTool() {
         canvas.toBlob(resolve, format, format === "image/png" ? undefined : quality / 100)
       );
       if (!blob) throw new Error("Compress nahi ho saka, doosra format try karein.");
-      const ext = format === "image/jpeg" ? "jpg" : format === "image/webp" ? "webp" : "png";
+      // Some browsers silently return PNG when WebP encode is unsupported,
+      // so name the file after the blob's real type, not the requested one.
+      const ext =
+        blob.type === "image/jpeg" ? "jpg" : blob.type === "image/webp" ? "webp" : "png";
       const base = file.name.replace(/\.[^.]+$/, "") || "photo";
       setResult({
         url: URL.createObjectURL(blob),
@@ -169,6 +179,12 @@ export default function ImageTool() {
           <div>Compressed photo tayyar hai</div>
           <div className="big">{kb(result.size)} <span style={{ fontSize: "1rem" }}>({saved}% size kam)</span></div>
           <p>{result.width} × {result.height} px — pehle {kb(file.size)} thi.</p>
+          {result.size >= file.size ? (
+            <p className="hint">
+              ⚠️ Yeh photo pehle hi choti/optimized hai, is liye size kam nahi hua.
+              Quality slider kam karke ya max width chota karke dobara try karein.
+            </p>
+          ) : null}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={result.url} alt="Compressed photo preview" className="preview-img" style={{ maxHeight: 260 }} />
           <p>
