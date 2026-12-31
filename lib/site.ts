@@ -105,6 +105,13 @@ export const TOOLS: Tool[] = [
     desc: "HisabYaar QR Code Generator Free — link, WhatsApp number, WiFi aur text ka QR code logo ke saath banayein, HD PNG/SVG download. Bina signup.",
     icon: "🔳",
   },
+  {
+    slug: "image-to-pdf-converter",
+    name: "Image to PDF Converter Free",
+    urdu: "Photos se PDF banayein, free",
+    desc: "HisabYaar Image to PDF Converter Free — JPG/PNG photos ko ek PDF mein badlein, order aur margin set karein. Photos upload nahi hoti, browser mein hi PDF banti hai.",
+    icon: "📄",
+  },
 ];
 
 
