@@ -2,11 +2,12 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import qrcode from "qrcode-generator";
+import jsQR from "jsqr";
 
 // Urdu/emoji text bhi sahi encode ho, is liye UTF-8 bytes use karein.
 qrcode.stringToBytes = (s: string) => Array.from(new TextEncoder().encode(s));
 
-type QrType = "link" | "whatsapp" | "wifi" | "text" | "phone" | "email";
+type QrType = "link" | "whatsapp" | "wifi" | "text" | "phone" | "email" | "video" | "contact" | "location" | "sms" | "event";
 
 const TYPES: { id: QrType; label: string }[] = [
   { id: "link", label: "Website Link" },
@@ -15,7 +16,32 @@ const TYPES: { id: QrType; label: string }[] = [
   { id: "text", label: "Text" },
   { id: "phone", label: "Phone Number" },
   { id: "email", label: "Email" },
+  { id: "video", label: "Video Link" },
+  { id: "contact", label: "Contact Card" },
+  { id: "location", label: "Location" },
+  { id: "sms", label: "SMS" },
+  { id: "event", label: "Event" },
 ];
+
+const FRAMES: { id: string; label: string; color: string; text: string }[] = [
+  { id: "none", label: "Frame nahi", color: "#ffffff", text: "" },
+  { id: "green", label: "Hara — Scan Karein", color: "#064e2a", text: "Scan Karein" },
+  { id: "black", label: "Kaala — Scan Me", color: "#111111", text: "Scan Me" },
+  { id: "blue", label: "Neela — Scan Karein", color: "#1d4ed8", text: "Scan Karein" },
+  { id: "maroon", label: "Maroon — Scan Karein", color: "#7f1d1d", text: "Scan Karein" },
+];
+
+function vcardEscape(v: string): string {
+  return v.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+}
+function eventDate(v: string): string {
+  // "2027-01-01T18:00" -> "20270101T180000"
+  const m = v.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+  return m ? `${m[1]}${m[2]}${m[3]}T${m[4]}${m[5]}00` : "";
+}
+function xmlEscape(v: string): string {
+  return v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
 
 function pkNumber(raw: string): string {
   let d = raw.replace(/[^\d]/g, "");
@@ -47,6 +73,23 @@ export default function QrTool() {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [emailSubject, setEmailSubject] = useState("");
+  const [videoLink, setVideoLink] = useState("");
+  const [cName, setCName] = useState("");
+  const [cOrg, setCOrg] = useState("");
+  const [cPhone, setCPhone] = useState("");
+  const [cEmail, setCEmail] = useState("");
+  const [loc, setLoc] = useState("");
+  const [smsNumber, setSmsNumber] = useState("");
+  const [smsMsg, setSmsMsg] = useState("");
+  const [evName, setEvName] = useState("");
+  const [evStart, setEvStart] = useState("");
+  const [evEnd, setEvEnd] = useState("");
+  const [evPlace, setEvPlace] = useState("");
+  const [frameId, setFrameId] = useState("none");
+  const [frameText, setFrameText] = useState("");
+  const [scanResult, setScanResult] = useState("");
+  const [scanError, setScanError] = useState("");
+  const [copied, setCopied] = useState(false);
   const [fg, setFg] = useState("#064e2a");
   const [bg, setBg] = useState("#ffffff");
   const [logo, setLogo] = useState<string | null>(null);
@@ -85,8 +128,46 @@ export default function QrTool() {
         if (!e) return "";
         return "mailto:" + e + (emailSubject.trim() ? "?subject=" + encodeURIComponent(emailSubject.trim()) : "");
       }
+      case "video": {
+        const v = videoLink.trim();
+        if (!v) return "";
+        return /^[a-z][a-z0-9+.-]*:/i.test(v) ? v : "https://" + v;
+      }
+      case "contact": {
+        if (!cName.trim() && !cPhone.trim()) return "";
+        const lines = ["BEGIN:VCARD", "VERSION:3.0"];
+        if (cName.trim()) lines.push("FN:" + vcardEscape(cName.trim()));
+        if (cOrg.trim()) lines.push("ORG:" + vcardEscape(cOrg.trim()));
+        if (cPhone.trim()) lines.push("TEL;TYPE=CELL:+" + pkNumber(cPhone));
+        if (cEmail.trim()) lines.push("EMAIL:" + vcardEscape(cEmail.trim()));
+        lines.push("END:VCARD");
+        return lines.join("\n");
+      }
+      case "location": {
+        const v = loc.trim();
+        if (!v) return "";
+        return /^https?:\/\//i.test(v)
+          ? v
+          : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(v);
+      }
+      case "sms": {
+        const n = pkNumber(smsNumber);
+        if (!n) return "";
+        return "SMSTO:+" + n + (smsMsg.trim() ? ":" + smsMsg.trim() : "");
+      }
+      case "event": {
+        if (!evName.trim() || !evStart) return "";
+        const lines = ["BEGIN:VEVENT", "SUMMARY:" + vcardEscape(evName.trim()), "DTSTART:" + eventDate(evStart)];
+        if (evEnd) lines.push("DTEND:" + eventDate(evEnd));
+        if (evPlace.trim()) lines.push("LOCATION:" + vcardEscape(evPlace.trim()));
+        lines.push("END:VEVENT");
+        return lines.join("\n");
+      }
     }
-  }, [type, link, waNumber, waMsg, wifiName, wifiPass, wifiSec, text, phone, email, emailSubject]);
+  }, [type, link, waNumber, waMsg, wifiName, wifiPass, wifiSec, text, phone, email, emailSubject, videoLink, cName, cOrg, cPhone, cEmail, loc, smsNumber, smsMsg, evName, evStart, evEnd, evPlace]);
+
+  const frame = FRAMES.find((f) => f.id === frameId) ?? FRAMES[0];
+  const frameLabel = frameId === "none" ? "" : frameText.trim() || frame.text;
 
   const qr = useMemo(() => {
     if (!payload) return null;
@@ -110,8 +191,9 @@ export default function QrTool() {
     if (!qr || qr === "too-long") return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
+    const band = frameLabel ? Math.round(size * 0.18) : 0;
     canvas.width = size;
-    canvas.height = size;
+    canvas.height = size + band;
     const count = qr.getModuleCount();
     const quiet = 4;
     const cell = size / (count + quiet * 2);
@@ -149,12 +231,26 @@ export default function QrTool() {
       ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
       ctx.restore();
     }
+    if (band > 0) {
+      ctx.fillStyle = frame.color;
+      ctx.fillRect(0, size, size, band);
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      let fontPx = Math.round(band * 0.42);
+      ctx.font = `700 ${fontPx}px Arial, sans-serif`;
+      while (ctx.measureText(frameLabel).width > size * 0.9 && fontPx > 10) {
+        fontPx -= 2;
+        ctx.font = `700 ${fontPx}px Arial, sans-serif`;
+      }
+      ctx.fillText(frameLabel, size / 2, size + band / 2);
+    }
   }
 
   useEffect(() => {
     if (canvasRef.current) draw(canvasRef.current, 640);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [qr, fg, bg, logo, logoShape, logoSize, logoReady]);
+  }, [qr, fg, bg, logo, logoShape, logoSize, logoReady, frameId, frameLabel]);
 
   function onLogo(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
@@ -171,6 +267,32 @@ export default function QrTool() {
       img.src = url;
     };
     reader.readAsDataURL(f);
+  }
+
+  function onScanFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    setScanResult("");
+    setScanError("");
+    setCopied(false);
+    const url = URL.createObjectURL(f);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const scale = Math.min(1, 1400 / Math.max(img.naturalWidth, img.naturalHeight));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const code = jsQR(data.data, data.width, data.height, { inversionAttempts: "attemptBoth" });
+      if (code && code.data) setScanResult(code.data);
+      else setScanError("Is photo mein QR code nahi mila. Saaf aur qareeb se li hui photo try karein.");
+    };
+    img.onerror = () => setScanError("Photo khul nahi saki, doosri photo try karein.");
+    img.src = url;
   }
 
   function downloadPng() {
@@ -203,7 +325,11 @@ export default function QrTool() {
           `<g clip-path="url(#lc)"><rect x="${bx}" y="${bx}" width="${box}" height="${box}" fill="${bg}"/>` +
           `<image href="${logo}" x="${(total - logoPx) / 2}" y="${(total - logoPx) / 2}" width="${logoPx}" height="${logoPx}" preserveAspectRatio="xMidYMid slice"/></g>`
         : "";
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="${dlSize}" height="${dlSize}"><rect width="${total}" height="${total}" fill="${bg}"/><path d="${path}" fill="${fg}"/>${logoSvg}</svg>`;
+    const bandU = frameLabel ? total * 0.18 : 0;
+    const frameSvg = bandU
+      ? `<rect y="${total}" width="${total}" height="${bandU}" fill="${frame.color}"/><text x="${total / 2}" y="${total + bandU / 2}" fill="#ffffff" font-family="Arial, sans-serif" font-weight="700" font-size="${bandU * 0.42}" text-anchor="middle" dominant-baseline="middle">${xmlEscape(frameLabel)}</text>`
+      : "";
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total + bandU}" width="${dlSize}" height="${Math.round(dlSize * (1 + (bandU ? 0.18 : 0)))}"><rect width="${total}" height="${total}" fill="${bg}"/><path d="${path}" fill="${fg}"/>${logoSvg}${frameSvg}</svg>`;
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
     a.download = "hisabyaar-qr-code.svg";
@@ -301,6 +427,85 @@ export default function QrTool() {
         </>
       )}
 
+      {type === "video" && (
+        <div className="field">
+          <label>Video ka link</label>
+          <input value={videoLink} onChange={(e) => setVideoLink(e.target.value)} placeholder="masalan: https://www.youtube.com/watch?v=... ya TikTok/Instagram video link" inputMode="url" />
+          <p className="hint">
+            Seedhi baat: video file QR ke andar nahi daali ja sakti, QR mein sirf chota
+            link samata hai. Video ka link daalein — scan karte hi video khul jayegi.
+          </p>
+        </div>
+      )}
+      {type === "contact" && (
+        <>
+          <div className="grid-2">
+            <div className="field">
+              <label>Naam</label>
+              <input value={cName} onChange={(e) => setCName(e.target.value)} placeholder="masalan: Hammad Ahmad" />
+            </div>
+            <div className="field">
+              <label>Dukaan / company (optional)</label>
+              <input value={cOrg} onChange={(e) => setCOrg(e.target.value)} placeholder="masalan: Dukaan Bill" />
+            </div>
+          </div>
+          <div className="grid-2">
+            <div className="field">
+              <label>Mobile number</label>
+              <input value={cPhone} onChange={(e) => setCPhone(e.target.value)} placeholder="masalan: 0335-9635567" inputMode="tel" />
+            </div>
+            <div className="field">
+              <label>Email (optional)</label>
+              <input value={cEmail} onChange={(e) => setCEmail(e.target.value)} placeholder="masalan: shop@example.com" inputMode="email" />
+            </div>
+          </div>
+          <p className="hint">Scan karne wala ek tap se aap ka number contact mein save kar lega.</p>
+        </>
+      )}
+      {type === "location" && (
+        <div className="field">
+          <label>Dukaan ka address ya Google Maps link</label>
+          <input value={loc} onChange={(e) => setLoc(e.target.value)} placeholder="masalan: Khanna Pul, Rawalpindi — ya Maps ka link paste karein" />
+          <p className="hint">Scan karte hi Google Maps mein location khul jayegi, customer asaani se pohanch jayega.</p>
+        </div>
+      )}
+      {type === "sms" && (
+        <>
+          <div className="field">
+            <label>SMS wala number</label>
+            <input value={smsNumber} onChange={(e) => setSmsNumber(e.target.value)} placeholder="masalan: 0335-9635567" inputMode="tel" />
+          </div>
+          <div className="field">
+            <label>Message (optional)</label>
+            <input value={smsMsg} onChange={(e) => setSmsMsg(e.target.value)} placeholder="masalan: Mujhe order karna hai" />
+            <p className="hint">Scan karne walay ke phone mein SMS pehle se likha aayega.</p>
+          </div>
+        </>
+      )}
+      {type === "event" && (
+        <>
+          <div className="field">
+            <label>Event ka naam</label>
+            <input value={evName} onChange={(e) => setEvName(e.target.value)} placeholder="masalan: Dukaan ki opening / Walima" />
+          </div>
+          <div className="grid-2">
+            <div className="field">
+              <label>Shuru honay ka waqt</label>
+              <input type="datetime-local" value={evStart} onChange={(e) => setEvStart(e.target.value)} />
+            </div>
+            <div className="field">
+              <label>Khatam honay ka waqt (optional)</label>
+              <input type="datetime-local" value={evEnd} onChange={(e) => setEvEnd(e.target.value)} />
+            </div>
+          </div>
+          <div className="field">
+            <label>Jagah (optional)</label>
+            <input value={evPlace} onChange={(e) => setEvPlace(e.target.value)} placeholder="masalan: Main Bazaar, Rawalpindi" />
+            <p className="hint">Scan karne wala event apne phone calendar mein save kar lega.</p>
+          </div>
+        </>
+      )}
+
       <div className="grid-2">
         <div className="field">
           <label>QR ka rang</label>
@@ -343,6 +548,28 @@ export default function QrTool() {
           </select>
           <label style={{ marginTop: 10 }}>Logo ka size: {logoSize}%</label>
           <input type="range" min={12} max={30} value={logoSize} onChange={(e) => setLogoSize(Number(e.target.value))} />
+        </div>
+      </div>
+
+      <div className="grid-2">
+        <div className="field">
+          <label>Neeche frame (design)</label>
+          <select value={frameId} onChange={(e) => setFrameId(e.target.value)}>
+            {FRAMES.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="field">
+          <label>Frame par apna text (optional)</label>
+          <input
+            value={frameText}
+            onChange={(e) => setFrameText(e.target.value)}
+            placeholder="masalan: Scan Karein — Dukaan Bill"
+            disabled={frameId === "none"}
+          />
         </div>
       </div>
 
@@ -389,6 +616,37 @@ export default function QrTool() {
         Sab kuch aap ke browser mein banta hai — number, password ya logo server par upload nahi hota.
         Print karne se pehle phone se scan karke check kar lein.
       </p>
+
+      <hr style={{ margin: "22px 0", border: "none", borderTop: "1px solid var(--border)" }} />
+      <h2 style={{ marginTop: 0 }}>QR Scanner — photo se QR parhein</h2>
+      <div className="field">
+        <label>QR code wali photo select karein</label>
+        <input type="file" accept="image/*" onChange={onScanFile} />
+        <p className="hint">Photo aap ke browser mein hi parhi jati hai, server par upload nahi hoti.</p>
+      </div>
+      {scanError && <p className="error-text">⚠️ {scanError}</p>}
+      {scanResult && (
+        <div className="field">
+          <label>QR ke andar ye mila:</label>
+          <textarea value={scanResult} readOnly rows={3} />
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 8 }}>
+            <button
+              type="button"
+              className="btn btn-small"
+              onClick={() => {
+                navigator.clipboard?.writeText(scanResult).then(() => setCopied(true)).catch(() => setCopied(false));
+              }}
+            >
+              {copied ? "Copy ho gaya ✓" : "Copy karein"}
+            </button>
+            {/^https?:\/\//i.test(scanResult) && (
+              <a className="btn btn-outline btn-small" href={scanResult} target="_blank" rel="noopener noreferrer">
+                Link kholein
+              </a>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

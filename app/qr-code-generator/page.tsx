@@ -6,9 +6,9 @@ import RelatedTools from "@/components/RelatedTools";
 import ToolJsonLd from "@/components/ToolJsonLd";
 import QrTool from "./QrTool";
 
-const title = "QR Code Generator Free — WhatsApp, WiFi Aur Link Ka QR Banayein";
+const title = "QR Code Generator Free — WhatsApp, WiFi, Video Link Aur Contact Ka QR";
 const description =
-  "QR code generator free: website link, WhatsApp number, WiFi password, text, phone aur email ka QR code banayein, rang badlein, beech mein logo lagayein aur HD PNG/SVG download karein. HisabYaar par bilkul free, bina signup.";
+  "QR code generator free: website link, WhatsApp, WiFi, video link, contact card, location, SMS aur event ka QR code banayein, frame design aur logo lagayein, HD download karein. QR scanner se photo ka QR bhi parhein. HisabYaar par bilkul free, bina signup.";
 
 export const metadata: Metadata = {
   title,
@@ -23,6 +23,12 @@ export const metadata: Metadata = {
     "free qr code maker",
     "qr code with logo",
     "online qr code generator pakistan",
+    "video qr code generator",
+    "youtube qr code generator",
+    "contact card qr code",
+    "location qr code generator",
+    "qr code scanner online",
+    "qr code reader photo",
   ],
   alternates: { canonical: "/qr-code-generator" },
   openGraph: { title, description, url: "/qr-code-generator", type: "website" },
@@ -32,11 +38,12 @@ export default function QrPage() {
   return (
     <section className="tool-page">
       <ToolJsonLd slug="qr-code-generator" name={title} description={description} />
-      <h1>QR Code Generator Free — Link, WhatsApp Aur WiFi Ka QR</h1>
+      <h1>QR Code Generator Free — WhatsApp, WiFi, Video Aur Contact Ka QR</h1>
       <p className="subtitle">
-        Jo chahiye select karein — website link, WhatsApp number, WiFi, text, phone ya
-        email — QR code foran ban jayega. Rang badlein, beech mein apni dukaan ka logo
-        lagayein aur HD download karke print kar lein. Yeh HisabYaar ka free tool hai.
+        Jo chahiye select karein — website link, WhatsApp, WiFi, video link, contact
+        card, location, SMS ya event — QR code foran ban jayega. Rang badlein, beech mein
+        logo aur neeche "Scan Karein" frame lagayein, HD download karke print kar lein.
+        Neeche QR scanner se photo ka QR bhi parh sakte hain. Yeh HisabYaar ka free tool hai.
       </p>
       <QrTool />
       <AdSlot />
@@ -57,7 +64,25 @@ export default function QrPage() {
           karne walay ka WhatsApp khul jayega aur message pehle se likha hoga, sirf send
           dabana hai.
         </p>
-        <h2>Logo lagane se QR scan hoga ya nahi?</h2>
+        <h2>Video ka QR kese banta hai?</h2>
+        <p>
+          Seedhi baat: video file QR ke andar nahi daali ja sakti, QR mein sirf chota text
+          ya link samata hai aur video MBs ki hoti hai. Is liye <strong>Video Link</strong>{" "}
+          tab mein apni YouTube, TikTok ya Instagram video ka link daalein — scan karte hi
+          video khul jayegi. Dukaan par apni product video, shadi card par highlights video,
+          har jagah yehi tareeqa chalta hai.
+        </p>
+        <h2>Contact card, location aur event QR</h2>
+        <p>
+          <strong>Contact Card</strong> QR scan karne wala ek tap se aap ka naam aur number
+          save kar lega — visiting card ke liye best hai. <strong>Location</strong> QR se
+          Google Maps mein dukaan ki jagah khul jati hai. <strong>Event</strong> QR se shadi
+          ya opening ki date seedha phone calendar mein save ho jati hai. Neeche frame design
+          bhi laga sakte hain jis par "Scan Karein" ya apna text likha hoga, aur isi page ke
+          neeche <strong>QR scanner</strong> hai — kisi QR ki photo daalein, andar ka
+          link/text nikal aayega.
+        </p>
+      <h2>Logo lagane se QR scan hoga ya nahi?</h2>
         <p>
           Hoga. Yeh generator sab se mazboot error correction (level H) use karta hai, is
           liye beech mein chota logo lagne ke bawajood QR scan ho jata hai. Logo ka size 30%
@@ -97,6 +122,14 @@ export default function QrPage() {
           {
             q: "QR code expire to nahi hota?",
             a: "Nahi. Yeh QR code ke andar data seedha likha hota hai, kisi website se nahi jurra, is liye hamesha chalega aur kabhi expire nahi hoga.",
+          },
+          {
+            q: "Video ko QR code mein kese daalein?",
+            a: "Video file QR ke andar nahi aa sakti, QR mein sirf link samata hai. Video Link tab mein YouTube/TikTok/Instagram video ka link daalein — scan karte hi video khul jayegi.",
+          },
+          {
+            q: "Photo mein mojood QR code kese parhein?",
+            a: "Isi page ke neeche QR Scanner hai. QR wali photo select karein, andar ka link ya text nikal aayega aur copy bhi kar sakte hain. Photo browser mein hi parhi jati hai, upload nahi hoti.",
           },
           {
             q: "Mera number ya WiFi password kahin save hota hai?",
