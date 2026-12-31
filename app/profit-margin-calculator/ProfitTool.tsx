@@ -8,7 +8,9 @@ export default function ProfitTool() {
   const [qty, setQty] = useState("1");
 
   const r = useMemo(() => {
-    const c = parseFloat(cost), p = parseFloat(price), q = parseFloat(qty);
+    const c = parseFloat(cost.replace(/,/g, "")),
+      p = parseFloat(price.replace(/,/g, "")),
+      q = parseFloat(qty.replace(/,/g, ""));
     if (!isFinite(c) || !isFinite(p) || c < 0 || p < 0) return null;
     const profit = p - c;
     const margin = p > 0 ? (profit / p) * 100 : 0;
