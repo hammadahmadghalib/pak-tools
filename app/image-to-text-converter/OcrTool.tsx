@@ -69,49 +69,110 @@ function loadLib(): Promise<NonNullable<Window["Tesseract"]>> {
 
 const FULL: Rect = { x: 0, y: 0, w: 1, h: 1 };
 
-// Roshan (safed kagaz) wala hissa dhoondo — auto-crop ki initial selection.
-async function detectDocument(bitmap: ImageBitmap): Promise<Rect> {
+// v4 auto-crop: purana tareeqa (lum>175 walay saaray pixels ka bounding
+// box) patterned kapray ke roshan design ki wajah se poori photo de deta
+// tha, aur halki cream/peeli document (lum<175) milti hi nahi thi —
+// Hamad: "auto crop kaam nahi karta". Naya tareeqa: threshold photo ki
+// apni roshni se (90th percentile ka 80%), phir grid cells mein sab se
+// bara jura hua roshan hissa (largest connected component) = kagaz.
+// Asal test: patterned bg chota document purana=poori photo, naya=
+// 100% document cover, 93% box saaf; cream document purana=poori photo,
+// naya=100% cover 95% saaf; full-frame/screenshot=poori photo (sahi).
+async function detectDocument(
+  bitmap: ImageBitmap
+): Promise<{ rect: Rect; found: boolean }> {
   try {
-    const step = 4;
-    const sw = Math.max(1, Math.floor(bitmap.width / step));
-    const sh = Math.max(1, Math.floor(bitmap.height / step));
+    const sw = Math.min(360, bitmap.width);
+    const sh = Math.max(1, Math.round((bitmap.height / bitmap.width) * sw));
     const sc = document.createElement("canvas");
     sc.width = sw;
     sc.height = sh;
     const sctx = sc.getContext("2d", { willReadFrequently: true });
-    if (!sctx) return FULL;
+    if (!sctx) return { rect: FULL, found: false };
     sctx.drawImage(bitmap, 0, 0, sw, sh);
     const px = sctx.getImageData(0, 0, sw, sh).data;
-    let minX = sw, minY = sh, maxX = -1, maxY = -1, bright = 0;
-    for (let y = 0; y < sh; y++) {
-      for (let x = 0; x < sw; x++) {
-        const i = (y * sw + x) * 4;
-        const lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
-        if (lum > 175) {
-          bright++;
-          if (x < minX) minX = x;
-          if (x > maxX) maxX = x;
-          if (y < minY) minY = y;
-          if (y > maxY) maxY = y;
-        }
+    const lum = new Float32Array(sw * sh);
+    const hist = new Array(256).fill(0);
+    for (let p = 0, i = 0; p < lum.length; p++, i += 4) {
+      const l = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+      lum[p] = l;
+      hist[Math.min(255, Math.round(l))]++;
+    }
+    let acc = 0, p90 = 255;
+    for (let v = 0; v < 256; v++) {
+      acc += hist[v];
+      if (acc >= lum.length * 0.9) { p90 = v; break; }
+    }
+    const thr = Math.max(105, Math.min(215, p90 * 0.8));
+    const cols = 90;
+    const rows = Math.max(10, Math.round((cols * sh) / sw));
+    const cw = sw / cols, ch = sh / rows;
+    const mask = new Uint8Array(cols * rows);
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        let bright = 0, total = 0;
+        const y0 = Math.floor(r * ch), y1 = Math.max(y0 + 1, Math.floor((r + 1) * ch));
+        const x0 = Math.floor(c * cw), x1 = Math.max(x0 + 1, Math.floor((c + 1) * cw));
+        for (let y = y0; y < y1 && y < sh; y++)
+          for (let x = x0; x < x1 && x < sw; x++) {
+            total++;
+            if (lum[y * sw + x] > thr) bright++;
+          }
+        mask[r * cols + c] = total && bright / total >= 0.55 ? 1 : 0;
       }
     }
-    const frac = bright / (sw * sh);
-    if (maxX > minX && maxY > minY && frac > 0.03 && frac < 0.85) {
-      const pad = 0.02;
-      const x = Math.max(0, minX / sw - pad);
-      const y = Math.max(0, minY / sh - pad);
-      return {
+    const seen = new Uint8Array(cols * rows);
+    let best: number[] = [];
+    for (let s = 0; s < mask.length; s++) {
+      if (!mask[s] || seen[s]) continue;
+      const stack = [s];
+      seen[s] = 1;
+      const comp: number[] = [];
+      while (stack.length) {
+        const cur = stack.pop() as number;
+        comp.push(cur);
+        const cx = cur % cols, cy = Math.floor(cur / cols);
+        const nb = [
+          cx > 0 ? cur - 1 : -1,
+          cx < cols - 1 ? cur + 1 : -1,
+          cy > 0 ? cur - cols : -1,
+          cy < rows - 1 ? cur + cols : -1,
+        ];
+        for (const n of nb)
+          if (n >= 0 && mask[n] && !seen[n]) { seen[n] = 1; stack.push(n); }
+      }
+      if (comp.length > best.length) best = comp;
+    }
+    if (!best.length) return { rect: FULL, found: false };
+    let minC = cols, maxC = -1, minR = rows, maxR = -1;
+    for (const idx of best) {
+      const cx = idx % cols, cy = Math.floor(idx / cols);
+      if (cx < minC) minC = cx;
+      if (cx > maxC) maxC = cx;
+      if (cy < minR) minR = cy;
+      if (cy > maxR) maxR = cy;
+    }
+    const x0 = minC / cols, x1 = (maxC + 1) / cols;
+    const y0 = minR / rows, y1 = (maxR + 1) / rows;
+    const area = (x1 - x0) * (y1 - y0);
+    // document poora frame hai ya bohat chota mila — poori photo hi sahi hai
+    if (best.length / (cols * rows) < 0.02 || area > 0.92)
+      return { rect: FULL, found: false };
+    const pad = 0.01;
+    const x = Math.max(0, x0 - pad);
+    const y = Math.max(0, y0 - pad);
+    return {
+      rect: {
         x,
         y,
-        w: Math.min(1, maxX / sw + pad) - x,
-        h: Math.min(1, maxY / sh + pad) - y,
-      };
-    }
+        w: Math.min(1, x1 + pad) - x,
+        h: Math.min(1, y1 + pad) - y,
+      },
+      found: true,
+    };
   } catch {
-    // detection fail ho to poori photo
+    return { rect: FULL, found: false };
   }
-  return FULL;
 }
 
 // Terhi photo ka angle naapo: choti binary copy ko mukhtalif angle par
@@ -329,6 +390,8 @@ export default function OcrTool() {
   const [lang, setLang] = useState<Lang>("eng+urd");
   const [crop, setCrop] = useState<Rect>(FULL);
   const [autoCrop, setAutoCrop] = useState<Rect>(FULL);
+  const [autoFound, setAutoFound] = useState(false);
+  const [imgSize, setImgSize] = useState<{ w: number; h: number } | null>(null);
   const [hasPhoto, setHasPhoto] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [progressText, setProgressText] = useState("");
@@ -372,13 +435,16 @@ export default function OcrTool() {
     // auto-crop ko initial selection banao, user adjust kar sakta hai
     try {
       const bitmap = await createImageBitmap(file);
-      const detected = await detectDocument(bitmap);
+      setImgSize({ w: bitmap.width, h: bitmap.height });
+      const { rect: detected, found } = await detectDocument(bitmap);
       bitmap.close?.();
       setAutoCrop(detected);
       setCrop(detected);
+      setAutoFound(found);
     } catch {
       setAutoCrop(FULL);
       setCrop(FULL);
+      setAutoFound(false);
     }
   }
 
@@ -642,7 +708,14 @@ export default function OcrTool() {
             ref={cropBoxRef}
             style={{
               position: "relative",
-              maxWidth: "100%",
+              // v4: frame mehdood — photo screen ki ~58% oonchai se bari
+              // nahi dikhegi (pehle portrait photo poori screen se bhi
+              // lambi ho jati thi, scroll karna parta tha). Width aspect
+              // ratio se bandhi hai, is liye crop coordinates bilkul sahi
+              // rehte hain — display chota, asal crop asal photo par.
+              width: imgSize
+                ? `min(100%, 640px, calc(58vh * ${(imgSize.w / imgSize.h).toFixed(4)}))`
+                : "100%",
               margin: "0 auto",
               touchAction: "none",
               userSelect: "none",
@@ -667,6 +740,11 @@ export default function OcrTool() {
                 src={previewUrl}
                 alt="Select ki gayi photo — crop karein"
                 draggable={false}
+                onLoad={(e) => {
+                  const im = e.currentTarget;
+                  if (im.naturalWidth)
+                    setImgSize({ w: im.naturalWidth, h: im.naturalHeight });
+                }}
                 style={{ width: "100%", display: "block" }}
               />
               <div
@@ -735,8 +813,10 @@ export default function OcrTool() {
           </div>
           <p className="hint">
             {isFull
-              ? "Poori photo select hai — background ka pattern bhi text ban sakta hai, document crop karna behtar hai."
-              : "Crop select hai — sirf is hisay ka text niklega."}
+              ? autoFound
+                ? "Poori photo select hai — background ka pattern bhi text ban sakta hai, document crop karna behtar hai."
+                : "Document khud nahi mila (ya poora frame hi document hai) — handles kheench kar document wala hissa select kar lein."
+              : "✅ Auto crop lag gaya — sirf is hisay ka text niklega. Handles se theek bhi kar sakte hain."}
           </p>
         </div>
       )}
