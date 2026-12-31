@@ -57,6 +57,20 @@ function shade(hex: string, amt: number): string {
   return `rgb(${r},${g},${b})`;
 }
 
+// Where the clothes overlay sits, from the chin position in output coords.
+// The collar starts just below the chin so the original collar/hoodie is
+// covered and the whole torso becomes the suit/shirt — never a thin strip
+// at the bottom. neckY is clamped to at most 0.78h (even if the user zooms
+// or drags the chin lower), and the centre of the neckline dips to below
+// the chin (centerY) so the face itself is never covered.
+function clothGeometry(w: number, h: number, chinY: number, faceW: number) {
+  const neckY = Math.max(h * 0.38, Math.min(h * 0.78, chinY + h * 0.018));
+  const centerY = Math.max(neckY + h * 0.012, Math.min(h * 0.88, chinY + h * 0.014));
+  const shoulderY = neckY + h * 0.065;
+  const neckHalf = Math.max(w * 0.11, Math.min(w * 0.23, faceW * 0.27));
+  return { neckY, centerY, shoulderY, neckHalf };
+}
+
 // Formal-clothes graphic overlay drawn over the shoulders. This is a drawn
 // graphic, not a real clothes change — the page says so plainly.
 function drawCloth(
@@ -69,15 +83,23 @@ function drawCloth(
 ) {
   if (cloth === "none") return;
   const cx = w / 2;
-  const neckY = Math.min(h * 0.9, chinY + h * 0.05);
-  const edgeY = neckY + h * 0.014;
-  const neckHalf = Math.max(w * 0.1, faceW * 0.21);
+  const { neckY, centerY, shoulderY, neckHalf } = clothGeometry(w, h, chinY, faceW);
+  const edgeY = shoulderY;
   const poly = (pts: [number, number][], fill: string) => {
     ctx.beginPath();
     pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
     ctx.closePath();
     ctx.fillStyle = fill;
     ctx.fill();
+  };
+  // Top edge: shoulder tips lower at the sides, rising to the sides of the
+  // neck, then dipping in the centre to just below the chin.
+  const traceTop = (moveFirst: boolean) => {
+    if (moveFirst) ctx.moveTo(0, edgeY);
+    ctx.quadraticCurveTo(w * 0.16, neckY + h * 0.038, cx - neckHalf, neckY);
+    ctx.quadraticCurveTo(cx - neckHalf * 0.45, centerY, cx, centerY);
+    ctx.quadraticCurveTo(cx + neckHalf * 0.45, centerY, cx + neckHalf, neckY);
+    ctx.quadraticCurveTo(w * 0.84, neckY + h * 0.038, w, edgeY);
   };
   const body = (color: string) => {
     const grad = ctx.createLinearGradient(0, neckY, 0, h);
@@ -86,9 +108,7 @@ function drawCloth(
     ctx.beginPath();
     ctx.moveTo(0, h);
     ctx.lineTo(0, edgeY);
-    ctx.quadraticCurveTo(w * 0.18, neckY + h * 0.012, cx - neckHalf, neckY);
-    ctx.lineTo(cx + neckHalf, neckY);
-    ctx.quadraticCurveTo(w * 0.82, neckY + h * 0.012, w, edgeY);
+    traceTop(false);
     ctx.lineTo(w, h);
     ctx.closePath();
     ctx.fillStyle = grad;
@@ -106,10 +126,7 @@ function drawCloth(
     ctx.strokeStyle = "rgba(0,0,0,.35)";
     ctx.lineWidth = Math.max(2, h * 0.006);
     ctx.beginPath();
-    ctx.moveTo(0, edgeY);
-    ctx.quadraticCurveTo(w * 0.18, neckY + h * 0.012, cx - neckHalf, neckY);
-    ctx.lineTo(cx + neckHalf, neckY);
-    ctx.quadraticCurveTo(w * 0.82, neckY + h * 0.012, w, edgeY);
+    traceTop(true);
     ctx.stroke();
     ctx.restore();
   };
@@ -121,16 +138,16 @@ function drawCloth(
     poly(
       [
         [cx - neckHalf * 0.85, neckY],
-        [cx - 4, neckY + h * 0.008],
-        [cx - neckHalf * 0.34, neckY + h * 0.062],
+        [cx - 4, centerY],
+        [cx - neckHalf * 0.34, centerY + h * 0.055],
       ],
       shade(color, -18)
     );
     poly(
       [
         [cx + neckHalf * 0.85, neckY],
-        [cx + 4, neckY + h * 0.008],
-        [cx + neckHalf * 0.34, neckY + h * 0.062],
+        [cx + 4, centerY],
+        [cx + neckHalf * 0.34, centerY + h * 0.055],
       ],
       shade(color, -18)
     );
@@ -138,13 +155,13 @@ function drawCloth(
     ctx.strokeStyle = "rgba(0,0,0,.25)";
     ctx.lineWidth = Math.max(1.5, w * 0.004);
     ctx.beginPath();
-    ctx.moveTo(cx, neckY + h * 0.03);
+    ctx.moveTo(cx, centerY + h * 0.02);
     ctx.lineTo(cx, h);
     ctx.stroke();
     ctx.fillStyle = "rgba(60,60,60,.8)";
     for (let i = 0; i < 3; i++) {
       ctx.beginPath();
-      ctx.arc(cx, neckY + h * (0.075 + i * 0.055), Math.max(2.5, w * 0.008), 0, Math.PI * 2);
+      ctx.arc(cx, centerY + h * (0.065 + i * 0.055), Math.max(2.5, w * 0.008), 0, Math.PI * 2);
       ctx.fill();
     }
     return;
@@ -168,8 +185,9 @@ function drawCloth(
   const vHalf = neckHalf * (isBlazer ? 0.95 : 0.82);
   poly(
     [
-      [cx - vHalf, neckY],
-      [cx + vHalf, neckY],
+      [cx - vHalf, neckY + h * 0.006],
+      [cx, centerY],
+      [cx + vHalf, neckY + h * 0.006],
       [cx, h],
     ],
     isBlazer ? "#f3e9e2" : "#f2f4f6"
@@ -178,8 +196,8 @@ function drawCloth(
   poly(
     [
       [cx - neckHalf, neckY],
-      [cx - neckHalf * 0.24, neckY + h * 0.008],
-      [cx - w * 0.01, neckY + h * 0.17],
+      [cx - neckHalf * 0.24, centerY],
+      [cx - w * 0.01, centerY + h * 0.16],
       [cx - neckHalf * 0.88, neckY + h * 0.11],
     ],
     shade(coat, -26)
@@ -187,8 +205,8 @@ function drawCloth(
   poly(
     [
       [cx + neckHalf, neckY],
-      [cx + neckHalf * 0.24, neckY + h * 0.008],
-      [cx + w * 0.01, neckY + h * 0.17],
+      [cx + neckHalf * 0.24, centerY],
+      [cx + w * 0.01, centerY + h * 0.16],
       [cx + neckHalf * 0.88, neckY + h * 0.11],
     ],
     shade(coat, -26)
@@ -198,40 +216,40 @@ function drawCloth(
     ctx.strokeStyle = "rgba(180,140,60,.9)";
     ctx.lineWidth = Math.max(2, w * 0.006);
     ctx.beginPath();
-    ctx.arc(cx, neckY - h * 0.01, neckHalf * 0.62, Math.PI * 0.25, Math.PI * 0.75);
+    ctx.arc(cx, centerY - h * 0.02, neckHalf * 0.62, Math.PI * 0.25, Math.PI * 0.75);
     ctx.stroke();
   } else {
-    // shirt collar + tie
+    // shirt collar + tie (knot sits at the centre dip, below the chin)
     poly(
       [
-        [cx - vHalf, neckY],
-        [cx - 4, neckY + h * 0.006],
-        [cx - neckHalf * 0.32, neckY + h * 0.06],
+        [cx - vHalf, neckY + h * 0.004],
+        [cx - 4, centerY],
+        [cx - neckHalf * 0.32, centerY + h * 0.055],
       ],
       "#ffffff"
     );
     poly(
       [
-        [cx + vHalf, neckY],
-        [cx + 4, neckY + h * 0.006],
-        [cx + neckHalf * 0.32, neckY + h * 0.06],
+        [cx + vHalf, neckY + h * 0.004],
+        [cx + 4, centerY],
+        [cx + neckHalf * 0.32, centerY + h * 0.055],
       ],
       "#ffffff"
     );
     const tw = Math.max(7, w * 0.024);
     poly(
       [
-        [cx - tw, neckY + h * 0.004],
-        [cx + tw, neckY + h * 0.004],
-        [cx + tw * 0.62, neckY + h * 0.05],
-        [cx - tw * 0.62, neckY + h * 0.05],
+        [cx - tw, centerY],
+        [cx + tw, centerY],
+        [cx + tw * 0.62, centerY + h * 0.046],
+        [cx - tw * 0.62, centerY + h * 0.046],
       ],
       tie
     );
     poly(
       [
-        [cx - tw * 0.62, neckY + h * 0.05],
-        [cx + tw * 0.62, neckY + h * 0.05],
+        [cx - tw * 0.62, centerY + h * 0.046],
+        [cx + tw * 0.62, centerY + h * 0.046],
         [cx + tw * 1.25, h],
         [cx - tw * 1.25, h],
       ],
@@ -254,7 +272,9 @@ export default function PassportTool() {
   const [customColor, setCustomColor] = useState("#ffffff");
   const [cloth, setCloth] = useState<Cloth>("none");
   const [enhance, setEnhance] = useState(true);
-  const [guides, setGuides] = useState(true);
+  // Guides off by default (they confused users on the face); they are a
+  // preview-only aid and are never drawn into downloads (withGuides=false).
+  const [guides, setGuides] = useState(false);
   const [bgRemoved, setBgRemoved] = useState(false);
   const [bgBusy, setBgBusy] = useState(false);
   const [error, setError] = useState("");
@@ -271,11 +291,15 @@ export default function PassportTool() {
       if (enhance) ctx.filter = "brightness(1.05) contrast(1.06) saturate(1.05)";
       ctx.drawImage(img, crop.x, crop.y, crop.w, crop.h, 0, 0, w, h);
       ctx.restore();
-      // chin / face width in output coords, for the clothes overlay
-      let chinY = h * 0.78;
+      // chin / face width in output coords, for the clothes overlay.
+      // The detector box bottom sits at the chin, so chin = box bottom
+      // (adding extra pushed the suit down into a thin strip). Computed
+      // from the current crop, so manual zoom/drag keeps the overlay in
+      // place. Without a detected face, assume the chin is at 0.64h.
+      let chinY = h * 0.64;
       let faceW = w * 0.55;
       if (face) {
-        chinY = ((face.y + face.h * 1.08 - crop.y) / crop.h) * h;
+        chinY = ((face.y + face.h - crop.y) / crop.h) * h;
         faceW = (face.w / crop.w) * w;
       }
       drawCloth(ctx, w, h, chinY, faceW, cloth);
@@ -415,6 +439,21 @@ export default function PassportTool() {
     };
     img.onerror = () => setError("Photo khul nahi saki. Doosri photo try karein.");
     img.src = URL.createObjectURL(file);
+  }
+
+  // Picking clothes needs the chin position. If face detection failed when
+  // the photo was loaded, retry it now (crop stays where the user put it;
+  // only the overlay placement improves).
+  async function pickCloth(value: Cloth) {
+    setCloth(value);
+    if (value !== "none" && !face && imgRef.current) {
+      try {
+        const f = await detectFace(imgRef.current);
+        if (f) setFace(f);
+      } catch {
+        // keep the fallback chin position
+      }
+    }
   }
 
   async function removeBgAI() {
@@ -636,7 +675,7 @@ export default function PassportTool() {
                   type="button"
                   disabled={!hasPhoto}
                   className={cloth === value ? "btn btn-small" : "btn btn-outline btn-small"}
-                  onClick={() => setCloth(value)}
+                  onClick={() => pickCloth(value)}
                 >
                   {label}
                 </button>
