@@ -70,10 +70,8 @@ export default function BackgroundRemoverPage() {
         <p>
           Dukaan ke product ki photo saaf background par lagani ho, passport photo ke
           peeche white/blue rang chahiye ho, CV ya ID card ki photo ho, ya social media
-          post ke liye cut-out chahiye ho — sab ke liye kaam aata hai. Passport size
-          photo banana ho to background remove karke hamaray{" "}
-          <Link href="/passport-size-photo-maker">passport size photo maker</Link> mein
-          white ya blue background laga lein. Photo ka size kam karna ho to{" "}
+          post ke liye cut-out chahiye ho — sab ke liye kaam aata hai. Photo ka size
+          kam karna ho to{" "}
           <Link href="/image-compressor">image compressor</Link> bhi free hai.
         </p>
         <h2>Photo private rehti hai?</h2>
