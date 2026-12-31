@@ -59,7 +59,10 @@ export default function CgpaPage() {
         <p>
           Nahi. Zyada tar Pakistani universities 4.0 scale use karti hain lekin grade points
           ka table thora alag ho sakta hai — kahin A− 3.7 hai, kahin B+ 3.5. Calculator mein
-          do aam systems diye gaye hain; apni university ke transcript wala select karein.
+          do aam systems diye gaye hain; agar aap ki university ka table in se alag hai to
+          "Apna grade system banayein" select karke har grade ka naam aur points khud likh
+          dein — naya grade add ya delete bhi ho sakta hai, aur aap ka custom system
+          browser mein save reh jata hai.
           Admission ya job form ke liye umar chahiye ho to{" "}
           <Link href="/age-calculator">age calculator</Link> bhi use karein.
         </p>
@@ -83,6 +86,10 @@ export default function CgpaPage() {
           {
             q: "Pichlay semester ke saath overall CGPA kese nikalein?",
             a: "Calculator mein pichla CGPA aur us ke kul credit hours likhein, phir is semester ke subjects add karein. Overall CGPA credit hours ke hisaab se dono ko mila kar ban jayega.",
+          },
+          {
+            q: "Meri university ka grade system alag hai, kya main khud bana sakta hoon?",
+            a: "Ji haan. Upar grade system mein 'Apna grade system banayein' select karein, phir har grade ka naam aur points apni university ke table ke mutabiq likh dein. Naya grade add ya delete bhi kar sakte hain, subjects ke Grade dropdowns khud usi list se bhar jayenge, aur system browser mein save reh jayega.",
           },
           {
             q: "Kya yeh calculator free hai?",
