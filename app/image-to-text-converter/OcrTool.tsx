@@ -403,6 +403,8 @@ export default function OcrTool() {
   const [copied, setCopied] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const fileRef = useRef<File | null>(null);
+  const processingRef = useRef(false);
+  const previewUrlRef = useRef("");
   const inputRef = useRef<HTMLInputElement>(null);
   const cropBoxRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{
@@ -415,6 +417,9 @@ export default function OcrTool() {
   } | null>(null);
 
   async function selectFile(file: File) {
+    // OCR chalte hue drag-drop se nayi photo aa jaye to purana result
+    // nayi photo ke neeche lag sakta tha — processing ke darmiyan roko.
+    if (processingRef.current) return;
     setError("");
     setText("");
     setConfidence(null);
@@ -430,7 +435,9 @@ export default function OcrTool() {
     }
     fileRef.current = file;
     setFileName(file.name.replace(/\.[^.]+$/, "") || "photo");
-    setPreviewUrl(URL.createObjectURL(file));
+    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+    previewUrlRef.current = URL.createObjectURL(file);
+    setPreviewUrl(previewUrlRef.current);
     setHasPhoto(true);
     // auto-crop ko initial selection banao, user adjust kar sakta hai
     try {
@@ -493,12 +500,13 @@ export default function OcrTool() {
 
   async function runPasses() {
     const file = fileRef.current;
-    if (!file) return;
+    if (!file || processingRef.current) return;
     setError("");
     setText("");
     setConfidence(null);
     setRemovedLines(0);
     setCopied(false);
+    processingRef.current = true;
     setProcessing(true);
     setProgressPct(null);
     setProgressText("Photo tayyar ki ja rahi hai (crop, seedhi aur saaf)… Photo aap ke mobile/PC se bahar nahi jati.");
@@ -544,28 +552,48 @@ export default function OcrTool() {
         candidates.push({ data, clean, removed, score: qualityScore(data, clean) });
       };
 
+      // Har pass alag try/catch mein: pehle doosra pass fail honay par
+      // pehle pass ka acha result bhi zaya ho jata tha aur sirf error
+      // milta tha. Ab jo pass chal jaye usi ka result rehta hai; Urdu
+      // language file download na ho to English pass phir bhi chalega.
       // Pass 1: deskew + user language, PSM 3
       setProgressText("Text parha ja raha hai (pass 1)… Pehli dafa language file download hoti hai, kuch waqt lag sakta hai.");
-      addCandidate(await recognize(deskewed, lang, "3"));
+      try {
+        addCandidate(await recognize(deskewed, lang, "3"));
+      } catch {
+        // neeche walay pass phir bhi try honge
+      }
 
       // Pass 2: English only — Urdu garbage English text mein na ghusay
       if (lang === "eng+urd") {
         setProgressText("Behtar result ke liye doosra pass (sirf English)…");
-        addCandidate(await recognize(deskewed, "eng", "3"));
+        try {
+          addCandidate(await recognize(deskewed, "eng", "3"));
+        } catch {
+          // pass 1 ka result mehfooz hai
+        }
       }
 
-      // Pass 3: bina deskew, agar result ab bhi kamzor hai
-      const bestSoFar = Math.max(...candidates.map((c) => c.score));
+      // Pass 3: bina deskew, agar result ab bhi kamzor hai (ya koi pass
+      // chala hi nahi)
+      const bestSoFar = candidates.length
+        ? Math.max(...candidates.map((c) => c.score))
+        : -100;
       if (bestSoFar < 85) {
         try {
           setProgressText("Result kamzor hai, ek aur tareeqay se parha ja raha hai…");
           const plain = await preprocess(file, crop, false);
-          addCandidate(await recognize(plain, lang, "3"));
+          // koi pass nahi chala aur Urdu file masla ho sakti hai to
+          // aakhri koshish sirf English mein karo
+          const fallbackLang: Lang =
+            !candidates.length && lang === "eng+urd" ? "eng" : lang;
+          addCandidate(await recognize(plain, fallbackLang, "3"));
         } catch {
           // pass 3 fail ho to pehle walay result hi kaafi hain
         }
       }
 
+      if (!candidates.length) throw new Error("all passes failed");
       candidates.sort((a, b) => b.score - a.score);
       const best = candidates[0];
       if (!best.clean) {
@@ -587,6 +615,7 @@ export default function OcrTool() {
       setProgressPct(null);
     } finally {
       for (const w of workers.values()) await w.terminate().catch(() => undefined);
+      processingRef.current = false;
       setProcessing(false);
     }
   }
@@ -610,7 +639,8 @@ export default function OcrTool() {
     a.href = URL.createObjectURL(blob);
     a.download = `${fileName || "photo"}-text.txt`;
     a.click();
-    URL.revokeObjectURL(a.href);
+    // foran revoke karne se kuch mobile browsers download cancel kar dete hain
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
 
   const handleStyle: React.CSSProperties = {
@@ -816,7 +846,12 @@ export default function OcrTool() {
               ? autoFound
                 ? "Poori photo select hai — background ka pattern bhi text ban sakta hai, document crop karna behtar hai."
                 : "Document khud nahi mila (ya poora frame hi document hai) — handles kheench kar document wala hissa select kar lein."
-              : "✅ Auto crop lag gaya — sirf is hisay ka text niklega. Handles se theek bhi kar sakte hain."}
+              : crop.x === autoCrop.x &&
+                  crop.y === autoCrop.y &&
+                  crop.w === autoCrop.w &&
+                  crop.h === autoCrop.h
+                ? "✅ Auto crop lag gaya — sirf is hisay ka text niklega. Handles se theek bhi kar sakte hain."
+                : "✅ Crop set hai — sirf is hisay ka text niklega."}
           </p>
         </div>
       )}
