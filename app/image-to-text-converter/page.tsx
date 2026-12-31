@@ -48,8 +48,10 @@ export default function ImageToTextPage() {
         <p>
           HisabYaar Image to Text Converter par teen asaan steps: <strong>1)</strong>{" "}
           Language chunein — English, Urdu ya dono. <strong>2)</strong> Photo select ya
-          drag karein, text khud nikal aayega. Pehli dafa language file download hoti
-          hai, is liye kuch waqt lag sakta hai. <strong>3)</strong> Text edit karke copy
+          drag karein, phir crop handles se document wala hissa select karke
+          &quot;Text Nikalein&quot; dabayein — sirf usi hisay ka text niklega. Pehli dafa
+          language file download hoti hai, is liye kuch waqt lag sakta hai.{" "}
+          <strong>3)</strong> Text edit karke copy
           karein ya .txt file download kar lein. Koi app install nahi karni.
         </p>
         <h2>Extract text from image — kis kaam aata hai?</h2>
@@ -62,6 +64,7 @@ export default function ImageToTextPage() {
         </p>
         <h2>Image to Text Converter Free — features</h2>
         <ul>
+          <li>Photo crop karke sirf document walay hisay ka text — mobile touch handles ke saath</li>
           <li>English aur Urdu printed text, dono language option ke saath</li>
           <li>Text edit, one-click copy aur .txt file download</li>
           <li>Word count aur accuracy andaaza bhi dikhta hai</li>
@@ -75,8 +78,10 @@ export default function ImageToTextPage() {
           hain. Photo <strong>seedhi</strong> aur <strong>roshni</strong> mein ho,
           peeche <strong>saada background</strong> ho: pattern wala kapra ya
           design wali chaadar OCR ko text lag sakti hai aur garbage akshar aa
-          sakte hain. Tool khud document wala hissa crop karke photo saaf aur
-          bari kar deta hai, lekin asal photo achi ho to result sab se best aata
+          sakte hain. Photo select karne ke baad crop handles se document wala
+          hissa khud select kar lein — tool us hisay ko seedha, saaf aur bara
+          karke kai tareeqon se parhta hai aur sab se behtar result deta hai.
+          Lekin asal photo achi ho to result sab se best aata
           hai. CNIC, domicile jaisay document ke liye{" "}
           <strong>English + Urdu dono</strong> wala option chunein. English
           printed text sab se zyada accurate aata hai. Urdu printed text par bhi
