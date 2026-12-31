@@ -22,7 +22,7 @@ export default function InvoiceTool() {
   const [paid, setPaid] = useState("");
 
   const num = (v: string) => {
-    const n = parseFloat(v);
+    const n = parseFloat(v.replace(/,/g, ""));
     return isFinite(n) && n > 0 ? n : 0;
   };
 
