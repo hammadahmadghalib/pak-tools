@@ -21,8 +21,15 @@ const MAPPINGS: Record<string, { label: string; points: Record<string, number> }
 };
 
 function num(v: string): number {
-  const n = parseFloat(v);
+  const n = parseFloat(v.replace(/,/g, ""));
   return isFinite(n) && n > 0 ? n : 0;
+}
+
+// Round half-up for display. Plain toFixed shows 3.525 as "3.52" because the
+// float is 3.5249999...; the tiny epsilon restores the hand-calculated 3.53.
+function fmt(x: number, dp: number): string {
+  const f = 10 ** dp;
+  return (Math.round((x + 1e-9) * f) / f).toFixed(dp);
 }
 
 export default function CgpaTool() {
@@ -66,7 +73,7 @@ export default function CgpaTool() {
     if (totalCredits === 0) return null;
     const gpa = totalPoints / totalCredits;
     const pc = num(prevCredits);
-    const pg = parseFloat(prevCgpa);
+    const pg = parseFloat(prevCgpa.replace(/,/g, ""));
     const hasPrev = pc > 0 && isFinite(pg) && pg >= 0 && pg <= 4;
     const cgpa = hasPrev ? (pg * pc + totalPoints) / (pc + totalCredits) : gpa;
     const cgpaCredits = hasPrev ? pc + totalCredits : totalCredits;
@@ -179,20 +186,20 @@ export default function CgpaTool() {
       {r ? (
         <div className="result" aria-live="polite">
           <div>{r.hasPrev ? "Overall CGPA" : "Semester GPA"}</div>
-          <div className="big">{(r.hasPrev ? r.cgpa : r.gpa).toFixed(2)} / 4.00</div>
+          <div className="big">{fmt(r.hasPrev ? r.cgpa : r.gpa, 2)} / 4.00</div>
           <table className="result-table">
             <tbody>
-              <tr><td>Is semester ka GPA</td><td>{r.gpa.toFixed(2)}</td></tr>
+              <tr><td>Is semester ka GPA</td><td>{fmt(r.gpa, 2)}</td></tr>
               <tr><td>Is semester ke credit hours</td><td>{r.totalCredits}</td></tr>
               {r.hasPrev && (
                 <>
-                  <tr><td>Overall CGPA</td><td>{r.cgpa.toFixed(2)}</td></tr>
+                  <tr><td>Overall CGPA</td><td>{fmt(r.cgpa, 2)}</td></tr>
                   <tr><td>Kul credit hours</td><td>{r.cgpaCredits}</td></tr>
                 </>
               )}
               <tr className="total">
                 <td>Percentage (andaaza)</td>
-                <td>{r.percentage.toFixed(1)}%</td>
+                <td>{fmt(r.percentage, 1)}%</td>
               </tr>
             </tbody>
           </table>
