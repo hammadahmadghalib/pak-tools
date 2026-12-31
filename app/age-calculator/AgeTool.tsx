@@ -16,10 +16,14 @@ export default function AgeTool() {
     let years = on.getFullYear() - birth.getFullYear();
     let months = on.getMonth() - birth.getMonth();
     let days = on.getDate() - birth.getDate();
-    if (days < 0) {
+    // Borrow days from previous month(s). One borrow is not always enough:
+    // e.g. DOB 31 Jan, age on 1 Mar -> days would stay negative (-2) after
+    // borrowing February's 28 days, so keep borrowing until days >= 0.
+    let borrowed = 0;
+    while (days < 0) {
       months -= 1;
-      const prevMonth = new Date(on.getFullYear(), on.getMonth(), 0).getDate();
-      days += prevMonth;
+      borrowed += 1;
+      days += new Date(on.getFullYear(), on.getMonth() - borrowed + 1, 0).getDate();
     }
     if (months < 0) {
       years -= 1;
