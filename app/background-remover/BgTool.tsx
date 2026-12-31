@@ -36,16 +36,18 @@ export default function BgTool() {
   const resultBlobRef = useRef<Blob | null>(null);
   const lastFileRef = useRef<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const processingRef = useRef(false);
+  const urlsRef = useRef<string[]>([]);
 
   useEffect(() => {
-    return () => {
-      if (originalUrl) URL.revokeObjectURL(originalUrl);
-      if (resultUrl) URL.revokeObjectURL(resultUrl);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const urls = urlsRef.current;
+    return () => urls.forEach((u) => URL.revokeObjectURL(u));
   }, []);
 
   async function processFile(file: File) {
+    // Processing ke darmiyan drag-drop se doosri photo aa jaye to pehli
+    // wali ka result ghalat photo ke neeche lag sakta tha — race roko.
+    if (processingRef.current) return;
     setError("");
     setResultUrl("");
     resultBlobRef.current = null;
@@ -60,12 +62,25 @@ export default function BgTool() {
     lastFileRef.current = file;
     setFileName(file.name.replace(/\.[^.]+$/, "") || "photo");
     const url = URL.createObjectURL(file);
+    urlsRef.current.push(url);
     setOriginalUrl(url);
+    processingRef.current = true;
     setProcessing(true);
     setProgressPct(null);
     setProgressText(
-      "AI model tayyar ho raha hai… Pehli dafa model download hota hai, is mein kuch waqt lag sakta hai. Photo aap ke mobile/PC se bahar nahi jati."
+      "AI model tayyar ho raha hai… Pehli dafa taqreeban 54 MB model download hota hai (WiFi par behtar hai), phir cache ho jata hai. Photo aap ke mobile/PC se bahar nahi jati."
     );
+    // Slow network par chunk download mein dair lagay to user ko lage
+    // tool atak gaya hai — 45 second progress na badle to wazahat do.
+    let lastProgressAt = Date.now();
+    const stallTimer = setInterval(() => {
+      if (Date.now() - lastProgressAt > 45000) {
+        setProgressText(
+          "Internet slow lag raha hai, model ab bhi download ho raha hai — page band na karein, kuch dair intezaar karein. Download sirf pehli dafa hota hai."
+        );
+        lastProgressAt = Date.now();
+      }
+    }, 5000);
     try {
       const bmp = await createImageBitmap(file).catch(() => null);
       if (bmp) setDims({ w: bmp.width, h: bmp.height });
@@ -80,12 +95,21 @@ export default function BgTool() {
         removeBackground?: (img: Blob, config: unknown) => Promise<Blob>;
         default?: (img: Blob, config: unknown) => Promise<Blob>;
       }>;
-      let mod;
-      try {
-        mod = await importModule(LIB_URL);
-      } catch {
-        throw new Error("LIB_LOAD");
+      let mod = null;
+      // Library CDN se aati hai — slow network par pehli koshish fail ho
+      // to khud dobara try karo (cache-bust query taake browser purani
+      // failed import hi na pakray rahe), user ko manual retry na karna pare.
+      for (let attempt = 1; attempt <= 3 && !mod; attempt++) {
+        try {
+          mod = await importModule(
+            attempt === 1 ? LIB_URL : `${LIB_URL}?retry=${attempt}`
+          );
+        } catch {
+          if (attempt < 3)
+            await new Promise((r) => setTimeout(r, 1500 * attempt));
+        }
       }
+      if (!mod) throw new Error("LIB_LOAD");
       const removeBackground = mod.removeBackground || mod.default;
       if (!removeBackground) throw new Error("LIB_LOAD");
 
@@ -94,21 +118,46 @@ export default function BgTool() {
       // downloads failed on real Pakistani mobile networks.
       // Model: isnet_quint8 (~42 MB) instead of isnet_fp16 (~84 MB) —
       // half the first download, quality verified on a real photo.
+      // Progress har resource (model, phir wasm) ke liye alag 0-100 aata
+      // hai — seedha dikhane se % peeche girta tha aur lagta tha download
+      // dobara shuru ho gaya. Kul size (model 42.3 MB + wasm 11.3 MB)
+      // par jama karke ek hi barhti hui % dikhao; retry par bhi peeche
+      // nahi girti (cache walay chunks foran wapas aa jate hain).
+      const EXPECTED_TOTAL = 44348940 + 11819815 + 25539;
+      const downloadedByKey = new Map<string, number>();
+      let shownPct = 0;
       const config = {
         publicPath: `${window.location.origin}/api/bg-model/`,
         model: "isnet_quint8",
+        // CPU lock: GPU path 21.9 MB wala jsep wasm mangta hai (kul
+        // ~64 MB) — mobile data par chota download hi sahi hai.
+        device: "cpu",
         // Main thread: worker-blob loading fails on some mobile browsers.
         proxyToWorker: false,
         output: { format: "image/png", quality: 1, type: "foreground" },
         progress: (key: string, current: number, total: number) => {
-          if (total > 0) {
-            const pct = Math.min(100, Math.round((current / total) * 100));
+          lastProgressAt = Date.now();
+          if (key.includes("fetch") && total > 0) {
+            downloadedByKey.set(
+              key,
+              Math.max(downloadedByKey.get(key) ?? 0, current)
+            );
+            const done = [...downloadedByKey.values()].reduce(
+              (a, b) => a + b,
+              0
+            );
+            const pct = Math.min(
+              99,
+              Math.max(shownPct, Math.round((done / EXPECTED_TOTAL) * 100))
+            );
+            shownPct = pct;
             setProgressPct(pct);
             setProgressText(
-              key.includes("fetch") || key.includes("download")
-                ? `AI model download ho raha hai… ${pct}% (sirf pehli dafa, phir cache ho jata hai)`
-                : `Background remove ho raha hai… ${pct}%`
+              `AI model download ho raha hai… ${pct}% (sirf pehli dafa, phir cache ho jata hai)`
             );
+          } else {
+            setProgressPct(null);
+            setProgressText("Background remove ho raha hai… thora intezaar karein.");
           }
         },
       };
@@ -127,26 +176,36 @@ export default function BgTool() {
           blob = await removeBackground(file, config);
         } catch (err) {
           lastErr = err;
+          // Sirf download/network walay error par retry faida deta hai.
+          // Inference/memory error ko 3 dafa dohrana mobile ko minutes
+          // tak phansa deta tha — woh foran bata do.
+          const m = err instanceof Error ? err.message : "";
+          if (!/fetch|network|load|wasm|resource|publicPath|session/i.test(m))
+            break;
         }
       }
       if (!blob) throw lastErr instanceof Error ? lastErr : new Error("fetch");
       resultBlobRef.current = blob;
       setResultSize(blob.size);
-      setResultUrl(URL.createObjectURL(blob));
+      const rUrl = URL.createObjectURL(blob);
+      urlsRef.current.push(rUrl);
+      setResultUrl(rUrl);
       setProgressText("");
       setProgressPct(null);
     } catch (e) {
       const msg = e instanceof Error ? e.message : "";
       setError(
         msg === "LIB_LOAD"
-          ? "AI tool load nahi ho saka — internet connection check karke Dobara Try dabayein. Pehli dafa AI model download hota hai, slow internet par 1-2 minute lag sakte hain."
-          : /fetch|network|load|wasm|resource|publicPath/i.test(msg)
-            ? "AI model download nahi ho saka — internet check karke Dobara Try dabayein. Model sirf pehli dafa download hota hai, phir cache ho jata hai."
+          ? "AI tool load nahi ho saka — internet connection check karke Dobara Try dabayein. Pehli dafa taqreeban 54 MB model download hota hai, slow internet par kai minute lag sakte hain (WiFi behtar hai)."
+          : /fetch|network|load|wasm|resource|publicPath|session/i.test(msg)
+            ? "AI model download nahi ho saka — internet check karke Dobara Try dabayein. Model (taqreeban 54 MB) sirf pehli dafa download hota hai, phir cache ho jata hai."
             : "Is photo par background remove nahi ho saka. Saaf, roshan photo try karein jismein shakhs/cheez wazeh nazar aaye, ya Dobara Try dabayein."
       );
       setProgressText("");
       setProgressPct(null);
     } finally {
+      clearInterval(stallTimer);
+      processingRef.current = false;
       setProcessing(false);
     }
   }
@@ -154,6 +213,7 @@ export default function BgTool() {
   async function download() {
     const blob = resultBlobRef.current;
     if (!blob) return;
+    try {
     let out: Blob = blob;
     let suffix = "transparent";
     if (bg !== "transparent") {
@@ -180,6 +240,9 @@ export default function BgTool() {
     a.download = `hisabyaar-${fileName}-background-removed-${suffix}.png`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    } catch {
+      setError("Download nahi ho saka — Dobara Try karke phir download karein.");
+    }
   }
 
   const previewBg =
@@ -236,8 +299,9 @@ export default function BgTool() {
         </button>
         <p className="hint">
           Photo server par <strong>upload nahi hoti</strong> — AI aap ke browser mein
-          chalta hai. Pehli dafa AI model download hoga (kuch MB), phir cache ho
-          jayega. HD quality, bilkul free, koi watermark nahi.
+          chalta hai. Pehli dafa AI model download hoga (taqreeban 54 MB, WiFi
+          par behtar hai), phir cache ho jayega aur dobara download nahi hoga.
+          HD quality, bilkul free, koi watermark nahi.
         </p>
       </div>
 
