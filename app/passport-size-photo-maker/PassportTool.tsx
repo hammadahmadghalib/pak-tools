@@ -64,200 +64,477 @@ function shade(hex: string, amt: number): string {
 // or drags the chin lower), and the centre of the neckline dips to below
 // the chin (centerY) so the face itself is never covered.
 function clothGeometry(w: number, h: number, chinY: number, faceW: number) {
-  const neckY = Math.max(h * 0.38, Math.min(h * 0.78, chinY + h * 0.018));
-  const centerY = Math.max(neckY + h * 0.012, Math.min(h * 0.88, chinY + h * 0.014));
-  const shoulderY = neckY + h * 0.065;
+  // Collar sits at the base of the neck (a neck-length below the chin);
+  // a drawn neck in the sampled skin tone bridges chin to collar.
+  const neckY = Math.max(h * 0.42, Math.min(h * 0.82, chinY + h * 0.058));
+  const centerY = Math.max(neckY + h * 0.01, Math.min(h * 0.88, chinY + h * 0.07));
+  const shoulderY = neckY + h * 0.004;
   const neckHalf = Math.max(w * 0.11, Math.min(w * 0.23, faceW * 0.27));
   return { neckY, centerY, shoulderY, neckHalf };
 }
 
 // Formal-clothes graphic overlay drawn over the shoulders. This is a drawn
-// graphic, not a real clothes change — the page says so plainly.
+// graphic, not a real clothes change — the page says so plainly. It is
+// rendered with layered gradients, lapel/collar shading, fabric folds and a
+// soft shadow under the chin so it reads as clothing, not a flat block.
 function drawCloth(
   ctx: CanvasRenderingContext2D,
   w: number,
   h: number,
   chinY: number,
   faceW: number,
-  cloth: Cloth
+  cloth: Cloth,
+  neckColor = "#c89878"
 ) {
   if (cloth === "none") return;
   const cx = w / 2;
   const { neckY, centerY, shoulderY, neckHalf } = clothGeometry(w, h, chinY, faceW);
   const edgeY = shoulderY;
-  const poly = (pts: [number, number][], fill: string) => {
+
+  // --- small drawing helpers ---------------------------------------------
+  const path = (pts: [number, number][], close = true) => {
     ctx.beginPath();
     pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
-    ctx.closePath();
+    if (close) ctx.closePath();
+  };
+  const poly = (pts: [number, number][], fill: string | CanvasGradient) => {
+    path(pts);
     ctx.fillStyle = fill;
     ctx.fill();
   };
-  // Top edge: shoulder tips lower at the sides, rising to the sides of the
-  // neck, then dipping in the centre to just below the chin.
+  // vertical gradient between two shades of a base colour
+  const vGrad = (color: string, top: number, bottom: number, y0 = neckY, y1 = h) => {
+    const g = ctx.createLinearGradient(0, y0, 0, y1);
+    g.addColorStop(0, shade(color, top));
+    g.addColorStop(0.55, shade(color, Math.round((top + bottom) / 2)));
+    g.addColorStop(1, shade(color, bottom));
+    return g;
+  };
+  // soft blurred stroke, for fabric folds and shadows
+  const softLine = (
+    pts: [number, number][],
+    color: string,
+    width: number,
+    blur: number
+  ) => {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = "round";
+    ctx.shadowColor = color;
+    ctx.shadowBlur = blur;
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length - 1; i++) {
+      const mx = (pts[i][0] + pts[i + 1][0]) / 2;
+      const my = (pts[i][1] + pts[i + 1][1]) / 2;
+      ctx.quadraticCurveTo(pts[i][0], pts[i][1], mx, my);
+    }
+    ctx.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
+    ctx.stroke();
+    ctx.restore();
+  };
+  // deterministic fine grain so the fabric is not perfectly flat
+  const grain = (alpha: number) => {
+    let seed = 1234567;
+    const rnd = () => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return seed / 2147483648;
+    };
+    const n = Math.round((w * h) / 260);
+    for (let i = 0; i < n; i++) {
+      const x = rnd() * w;
+      const y = neckY + rnd() * (h - neckY);
+      ctx.fillStyle =
+        rnd() > 0.5 ? `rgba(255,255,255,${alpha})` : `rgba(0,0,0,${alpha})`;
+      ctx.fillRect(x, y, 1.4, 1.4);
+    }
+  };
+  // Top edge: shoulder tips lower at the sides, rising in a natural slope
+  // to the sides of the neck, then dipping in the centre to just below
+  // the chin so the collar hugs the neck instead of cutting across it.
   const traceTop = (moveFirst: boolean) => {
     if (moveFirst) ctx.moveTo(0, edgeY);
-    ctx.quadraticCurveTo(w * 0.16, neckY + h * 0.038, cx - neckHalf, neckY);
-    ctx.quadraticCurveTo(cx - neckHalf * 0.45, centerY, cx, centerY);
-    ctx.quadraticCurveTo(cx + neckHalf * 0.45, centerY, cx + neckHalf, neckY);
-    ctx.quadraticCurveTo(w * 0.84, neckY + h * 0.038, w, edgeY);
+    ctx.bezierCurveTo(
+      w * 0.08, neckY - h * 0.03,
+      cx - neckHalf * 1.7, neckY - h * 0.062,
+      cx - neckHalf, neckY - h * 0.032
+    );
+    ctx.quadraticCurveTo(cx - neckHalf * 0.5, centerY - h * 0.006, cx, centerY);
+    ctx.quadraticCurveTo(cx + neckHalf * 0.5, centerY - h * 0.006, cx + neckHalf, neckY - h * 0.032);
+    ctx.bezierCurveTo(
+      cx + neckHalf * 1.7, neckY - h * 0.062,
+      w * 0.92, neckY - h * 0.03,
+      w, edgeY
+    );
   };
-  const body = (color: string) => {
-    const grad = ctx.createLinearGradient(0, neckY, 0, h);
-    grad.addColorStop(0, shade(color, 14));
-    grad.addColorStop(1, shade(color, -22));
+  const bodyPath = () => {
     ctx.beginPath();
     ctx.moveTo(0, h);
     ctx.lineTo(0, edgeY);
     traceTop(false);
     ctx.lineTo(w, h);
     ctx.closePath();
-    ctx.fillStyle = grad;
+  };
+  // Jacket/shirt body: light falls from upper centre, sides and bottom
+  // fall into shadow, shoulders get a soft highlight, folds drape down.
+  const body = (color: string, light = 26) => {
+    bodyPath();
+    ctx.fillStyle = vGrad(color, light, -30);
     ctx.fill();
-    // side shading so it does not look completely flat
-    const side = ctx.createLinearGradient(0, 0, w, 0);
-    side.addColorStop(0, "rgba(0,0,0,.38)");
-    side.addColorStop(0.22, "rgba(0,0,0,0)");
-    side.addColorStop(0.78, "rgba(0,0,0,0)");
-    side.addColorStop(1, "rgba(0,0,0,.38)");
-    ctx.fillStyle = side;
-    ctx.fill();
-    // soft shadow line along the top edge (under the chin/neck)
     ctx.save();
-    ctx.strokeStyle = "rgba(0,0,0,.35)";
-    ctx.lineWidth = Math.max(2, h * 0.006);
+    bodyPath();
+    ctx.clip();
+    // radial light from above the chest
+    const rg = ctx.createRadialGradient(cx, neckY, w * 0.05, cx, neckY, w * 0.95);
+    rg.addColorStop(0, "rgba(255,255,255,.07)");
+    rg.addColorStop(0.55, "rgba(255,255,255,0)");
+    rg.addColorStop(1, "rgba(0,0,0,.18)");
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, neckY, w, h - neckY);
+    // side fall-off (arms/sides in shadow)
+    const side = ctx.createLinearGradient(0, 0, w, 0);
+    side.addColorStop(0, "rgba(0,0,0,.42)");
+    side.addColorStop(0.18, "rgba(0,0,0,.05)");
+    side.addColorStop(0.5, "rgba(0,0,0,0)");
+    side.addColorStop(0.82, "rgba(0,0,0,.05)");
+    side.addColorStop(1, "rgba(0,0,0,.42)");
+    ctx.fillStyle = side;
+    ctx.fillRect(0, neckY, w, h - neckY);
+    // drape folds: dark crease + light ridge beside it, both sides
+    const fold = (sx: number, dir: number) => {
+      softLine(
+        [[sx, neckY + h * 0.14], [sx + dir * w * 0.035, neckY + h * 0.28], [sx + dir * w * 0.02, h]],
+        "rgba(0,0,0,.07)", w * 0.03, w * 0.055
+      );
+      softLine(
+        [[sx + dir * w * 0.04, neckY + h * 0.14], [sx + dir * w * 0.075, neckY + h * 0.28], [sx + dir * w * 0.06, h]],
+        "rgba(255,255,255,.05)", w * 0.02, w * 0.04
+      );
+    };
+    fold(w * 0.13, 1);
+    fold(w * 0.87, -1);
+    grain(0.05);
+    ctx.restore();
+  };
+  // Soft shadow the chin/neck casts onto the collar — this is what joins
+  // the clothes to the neck instead of a hard cut line.
+  const neckShadow = (strength = 0.34) => {
+    ctx.save();
+    const g = ctx.createRadialGradient(cx, centerY - h * 0.01, 2, cx, centerY - h * 0.01, neckHalf * 1.5);
+    g.addColorStop(0, `rgba(30,18,12,${strength})`);
+    g.addColorStop(0.6, `rgba(30,18,12,${strength * 0.45})`);
+    g.addColorStop(1, "rgba(30,18,12,0)");
+    ctx.fillStyle = g;
     ctx.beginPath();
-    traceTop(true);
+    ctx.ellipse(cx, centerY, neckHalf * 1.5, h * 0.055, 0, 0, Math.PI);
+    ctx.fill();
+    ctx.restore();
+  };
+  const button = (x: number, y: number, r: number, color: string) => {
+    const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.15, x, y, r);
+    g.addColorStop(0, shade(color, 46));
+    g.addColorStop(1, shade(color, -30));
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(0,0,0,.35)";
+    ctx.lineWidth = 1;
     ctx.stroke();
+  };
+
+
+  // Drawn neck in the sampled skin tone, from under the jaw to the collar,
+  // shaded at the sides with a jaw shadow — joins head to clothes.
+  const drawNeck = () => {
+    const topY = Math.min(chinY - h * 0.014, neckY - h * 0.04);
+    const botY = centerY + h * 0.03;
+    const topHalf = neckHalf * 0.76;
+    const botHalf = neckHalf * 0.86;
+    const g = ctx.createLinearGradient(cx - botHalf, 0, cx + botHalf, 0);
+    g.addColorStop(0, shade(neckColor, -66));
+    g.addColorStop(0.28, shade(neckColor, -44));
+    g.addColorStop(0.5, shade(neckColor, -30));
+    g.addColorStop(0.72, shade(neckColor, -44));
+    g.addColorStop(1, shade(neckColor, -66));
+    ctx.beginPath();
+    ctx.moveTo(cx - topHalf, topY);
+    ctx.quadraticCurveTo(cx - botHalf * 0.8, (topY + botY) / 2, cx - botHalf, botY);
+    ctx.lineTo(cx + botHalf, botY);
+    ctx.quadraticCurveTo(cx + botHalf * 0.8, (topY + botY) / 2, cx + topHalf, topY);
+    ctx.quadraticCurveTo(cx, topY + h * 0.045, cx - topHalf, topY);
+    ctx.closePath();
+    ctx.fillStyle = g;
+    // feathered edges so the drawn neck melts into the photo
+    ctx.save();
+    ctx.shadowColor = shade(neckColor, -34);
+    ctx.shadowBlur = w * 0.028;
+    ctx.fill();
+    ctx.fill();
+    ctx.restore();
+    ctx.fill();
+    // jaw shadow across the top of the neck
+    const jg = ctx.createLinearGradient(0, topY, 0, topY + h * 0.045);
+    jg.addColorStop(0, "rgba(40,22,14,.42)");
+    jg.addColorStop(1, "rgba(40,22,14,0)");
+    ctx.save();
+    ctx.clip();
+    ctx.fillStyle = jg;
+    ctx.fillRect(cx - botHalf, topY, botHalf * 2, h * 0.05);
     ctx.restore();
   };
 
+  // --- plain shirt ---------------------------------------------------------
   if (cloth.startsWith("shirt")) {
-    const color = cloth === "shirt-white" ? "#f2f4f6" : "#7fb2dd";
-    body(color);
-    // collar
-    poly(
-      [
-        [cx - neckHalf * 0.85, neckY],
-        [cx - 4, centerY],
-        [cx - neckHalf * 0.34, centerY + h * 0.055],
-      ],
-      shade(color, -18)
-    );
-    poly(
-      [
-        [cx + neckHalf * 0.85, neckY],
-        [cx + 4, centerY],
-        [cx + neckHalf * 0.34, centerY + h * 0.055],
-      ],
-      shade(color, -18)
-    );
-    // button line + buttons
-    ctx.strokeStyle = "rgba(0,0,0,.25)";
-    ctx.lineWidth = Math.max(1.5, w * 0.004);
-    ctx.beginPath();
-    ctx.moveTo(cx, centerY + h * 0.02);
-    ctx.lineTo(cx, h);
-    ctx.stroke();
-    ctx.fillStyle = "rgba(60,60,60,.8)";
-    for (let i = 0; i < 3; i++) {
+    const color = cloth === "shirt-white" ? "#eef1f4" : "#7fb2dd";
+    body(color, cloth === "shirt-white" ? 10 : 30);
+    drawNeck();
+    // collar leaves with shading and a crisp edge
+    const leaf = (dir: number) => {
+      const pts: [number, number][] = [
+        [cx + dir * neckHalf * 1.0, neckY - h * 0.028],
+        [cx + dir * w * 0.012, centerY + h * 0.008],
+        [cx + dir * neckHalf * 0.52, centerY + h * 0.1],
+        [cx + dir * neckHalf * 1.18, neckY + h * 0.035],
+      ];
+      poly(pts, vGrad(color, 16, -16, neckY, centerY + h * 0.09));
+      path(pts);
+      ctx.strokeStyle = "rgba(0,0,0,.22)";
+      ctx.lineWidth = Math.max(1.2, w * 0.003);
+      ctx.stroke();
+      // shadow under the leaf
+      softLine(
+        [[cx + dir * neckHalf * 0.52, centerY + h * 0.1], [cx + dir * neckHalf * 1.05, neckY + h * 0.045]],
+        "rgba(0,0,0,.18)", w * 0.012, w * 0.016
+      );
+    };
+    leaf(-1);
+    leaf(1);
+    neckShadow(0.26);
+    // placket: centre strip, stitching, buttons with highlight
+    const pw = w * 0.052;
+    const pg = ctx.createLinearGradient(cx - pw / 2, 0, cx + pw / 2, 0);
+    pg.addColorStop(0, "rgba(0,0,0,.14)");
+    pg.addColorStop(0.5, "rgba(255,255,255,.10)");
+    pg.addColorStop(1, "rgba(0,0,0,.14)");
+    ctx.fillStyle = pg;
+    ctx.fillRect(cx - pw / 2, centerY + h * 0.03, pw, h - centerY);
+    ctx.save();
+    ctx.strokeStyle = "rgba(0,0,0,.28)";
+    ctx.lineWidth = 1.1;
+    ctx.setLineDash([4, 3]);
+    [-1, 1].forEach((dir) => {
       ctx.beginPath();
-      ctx.arc(cx, centerY + h * (0.065 + i * 0.055), Math.max(2.5, w * 0.008), 0, Math.PI * 2);
-      ctx.fill();
+      ctx.moveTo(cx + dir * pw * 0.36, centerY + h * 0.035);
+      ctx.lineTo(cx + dir * pw * 0.36, h);
+      ctx.stroke();
+    });
+    ctx.restore();
+    for (let i = 0; i < 3; i++) {
+      button(cx, centerY + h * (0.085 + i * 0.075), Math.max(3.2, w * 0.011), color);
     }
+    // chest pocket with stitching
+    const pkx = cx + w * 0.14;
+    const pky = centerY + h * 0.13;
+    const pkw = w * 0.15;
+    const pkh = h * 0.1;
+    ctx.save();
+    ctx.strokeStyle = "rgba(0,0,0,.25)";
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([4, 3]);
+    ctx.strokeRect(pkx, pky, pkw, pkh);
+    ctx.restore();
+    softLine([[pkx, pky + pkh], [pkx + pkw, pky + pkh]], "rgba(0,0,0,.16)", w * 0.01, w * 0.014);
     return;
   }
 
+  // --- suit / blazer --------------------------------------------------------
   const isBlazer = cloth.startsWith("blazer");
   const coat =
     cloth === "suit-black"
-      ? "#1c1c22"
+      ? "#26262f"
       : cloth === "suit-navy"
-        ? "#1a2a54"
+        ? "#1d2c56"
         : cloth === "suit-grey"
-          ? "#4a4a52"
+          ? "#55555f"
           : cloth === "blazer-maroon"
-            ? "#5e1e2c"
-            : "#14555a";
+            ? "#66222f"
+            : "#17565e";
   const tie =
-    cloth === "suit-black" ? "#a5202a" : cloth === "suit-navy" ? "#2a5fb5" : "#222228";
+    cloth === "suit-black" ? "#9e1b30" : cloth === "suit-navy" ? "#7a1f2b" : "#2b3a67";
   body(coat);
-  // inner shirt / top V
-  const vHalf = neckHalf * (isBlazer ? 0.95 : 0.82);
-  poly(
-    [
-      [cx - vHalf, neckY + h * 0.006],
-      [cx, centerY],
-      [cx + vHalf, neckY + h * 0.006],
-      [cx, h],
-    ],
-    isBlazer ? "#f3e9e2" : "#f2f4f6"
-  );
-  // lapels
-  poly(
-    [
-      [cx - neckHalf, neckY],
-      [cx - neckHalf * 0.24, centerY],
-      [cx - w * 0.01, centerY + h * 0.16],
-      [cx - neckHalf * 0.88, neckY + h * 0.11],
-    ],
-    shade(coat, -26)
-  );
-  poly(
-    [
-      [cx + neckHalf, neckY],
-      [cx + neckHalf * 0.24, centerY],
-      [cx + w * 0.01, centerY + h * 0.16],
-      [cx + neckHalf * 0.88, neckY + h * 0.11],
-    ],
-    shade(coat, -26)
-  );
-  if (isBlazer) {
-    // simple necklace arc
-    ctx.strokeStyle = "rgba(180,140,60,.9)";
-    ctx.lineWidth = Math.max(2, w * 0.006);
-    ctx.beginPath();
-    ctx.arc(cx, centerY - h * 0.02, neckHalf * 0.62, Math.PI * 0.25, Math.PI * 0.75);
-    ctx.stroke();
-  } else {
-    // shirt collar + tie (knot sits at the centre dip, below the chin)
+  drawNeck();
+
+  // Shirt / inner top visible in the V, shaded with the chin shadow at top.
+  const vHalf = neckHalf * (isBlazer ? 1.0 : 0.9);
+  const buttonY = Math.min(h * 0.97, centerY + h * 0.34);
+  const inner = isBlazer ? "#f1e4da" : "#eef1f4";
+  ctx.save();
+  path([
+    [cx - vHalf, neckY + h * 0.004],
+    [cx, centerY],
+    [cx + vHalf, neckY + h * 0.004],
+    [cx + w * 0.012, buttonY],
+    [cx - w * 0.012, buttonY],
+  ]);
+  ctx.fillStyle = vGrad(inner, 8, -26, neckY, buttonY);
+  ctx.fill();
+  ctx.clip();
+  // shadow the lapels cast onto the shirt
+  softLine([[cx - vHalf, neckY], [cx - w * 0.012, buttonY]], "rgba(0,0,0,.30)", w * 0.03, w * 0.035);
+  softLine([[cx + vHalf, neckY], [cx + w * 0.012, buttonY]], "rgba(0,0,0,.30)", w * 0.03, w * 0.035);
+  grain(0.035);
+  ctx.restore();
+
+  // Lapels: notch shape, gradient across the fold, bright roll edge and a
+  // shadow where the lapel meets the chest.
+  const lapel = (dir: number) => {
+    const gorge: [number, number] = [cx + dir * neckHalf * 1.02, neckY - h * 0.028];
+    const notch: [number, number] = [cx + dir * neckHalf * 1.28, neckY + h * 0.075];
+    const tip: [number, number] = [cx + dir * neckHalf * 0.62, neckY + h * 0.105];
+    const rollBottom: [number, number] = [cx + dir * w * 0.014, buttonY];
+    const outerBottom: [number, number] = [cx + dir * neckHalf * 1.5, centerY + h * 0.2];
+    const pts: [number, number][] = [gorge, notch, tip, rollBottom, outerBottom];
+    const g = ctx.createLinearGradient(cx, 0, cx + dir * neckHalf * 1.6, 0);
+    g.addColorStop(0, shade(coat, -22));
+    g.addColorStop(0.45, shade(coat, 9));
+    g.addColorStop(1, shade(coat, -12));
+    poly(pts, g);
+    // fold highlight along the roll line
+    softLine([tip, [cx + dir * neckHalf * 0.3, centerY + h * 0.17], rollBottom],
+      "rgba(255,255,255,.16)", w * 0.008, w * 0.012);
+    // shadow under the lapel's outer edge
+    softLine([notch, outerBottom, [cx + dir * neckHalf * 1.35, buttonY + h * 0.06]],
+      "rgba(0,0,0,.18)", w * 0.018, w * 0.03);
+    // gorge seam
+    softLine([gorge, notch], "rgba(0,0,0,.4)", w * 0.006, w * 0.008);
+  };
+  lapel(-1);
+  lapel(1);
+
+  // Jacket front edges below the button point + the button itself.
+  softLine([[cx - w * 0.012, buttonY], [cx - w * 0.03, h]], "rgba(0,0,0,.38)", w * 0.01, w * 0.012);
+  softLine([[cx + w * 0.012, buttonY], [cx + w * 0.03, h]], "rgba(255,255,255,.10)", w * 0.008, w * 0.01);
+  if (buttonY < h * 0.95) button(cx, buttonY + h * 0.012, Math.max(4.5, w * 0.016), coat);
+  // welt pocket + pocket square (suit only)
+  if (!isBlazer) {
+    const pkx = cx - w * 0.3;
+    const pky = centerY + h * 0.19;
     poly(
-      [
-        [cx - vHalf, neckY + h * 0.004],
-        [cx - 4, centerY],
-        [cx - neckHalf * 0.32, centerY + h * 0.055],
-      ],
-      "#ffffff"
+      [[pkx, pky], [pkx + w * 0.11, pky - h * 0.008], [pkx + w * 0.11, pky + h * 0.016], [pkx, pky + h * 0.024]],
+      shade(coat, -24)
     );
     poly(
-      [
-        [cx + vHalf, neckY + h * 0.004],
-        [cx + 4, centerY],
-        [cx + neckHalf * 0.32, centerY + h * 0.055],
-      ],
-      "#ffffff"
-    );
-    const tw = Math.max(7, w * 0.024);
-    poly(
-      [
-        [cx - tw, centerY],
-        [cx + tw, centerY],
-        [cx + tw * 0.62, centerY + h * 0.046],
-        [cx - tw * 0.62, centerY + h * 0.046],
-      ],
-      tie
-    );
-    poly(
-      [
-        [cx - tw * 0.62, centerY + h * 0.046],
-        [cx + tw * 0.62, centerY + h * 0.046],
-        [cx + tw * 1.25, h],
-        [cx - tw * 1.25, h],
-      ],
-      shade(tie, -12)
+      [[pkx + w * 0.014, pky + h * 0.002], [pkx + w * 0.02, pky - h * 0.018], [pkx + w * 0.092, pky - h * 0.024], [pkx + w * 0.096, pky + h * 0.002]],
+      "#e8ecf0"
     );
   }
-}
 
+  if (isBlazer) {
+    // soft inner-top neckline + necklace with pendant
+    softLine(
+      [[cx - vHalf * 0.8, neckY + h * 0.03], [cx, centerY + h * 0.045], [cx + vHalf * 0.8, neckY + h * 0.03]],
+      "rgba(0,0,0,.18)", w * 0.012, w * 0.016
+    );
+    ctx.save();
+    ctx.strokeStyle = "rgba(190,150,70,.95)";
+    ctx.lineWidth = Math.max(2, w * 0.006);
+    ctx.beginPath();
+    ctx.arc(cx, centerY - h * 0.015, neckHalf * 0.6, Math.PI * 0.22, Math.PI * 0.78);
+    ctx.stroke();
+    const py = centerY - h * 0.015 + neckHalf * 0.6;
+    const pg = ctx.createRadialGradient(cx - 2, py - 2, 1, cx, py, w * 0.02);
+    pg.addColorStop(0, "#ffe9a8");
+    pg.addColorStop(1, "#b8860b");
+    ctx.beginPath();
+    ctx.arc(cx, py, Math.max(3.5, w * 0.013), 0, Math.PI * 2);
+    ctx.fillStyle = pg;
+    ctx.fill();
+    ctx.restore();
+  } else {
+    // Shirt collar leaves hugging the neck, behind the tie knot.
+    const collar = (dir: number) => {
+      const pts: [number, number][] = [
+        [cx + dir * vHalf * 1.04, neckY - h * 0.026],
+        [cx + dir * w * 0.014, centerY + h * 0.004],
+        [cx + dir * neckHalf * 0.46, centerY + h * 0.088],
+        [cx + dir * neckHalf * 1.12, neckY + h * 0.035],
+      ];
+      poly(pts, vGrad("#f4f6f8", 6, -30, neckY, centerY + h * 0.09));
+      path(pts);
+      ctx.strokeStyle = "rgba(0,0,0,.25)";
+      ctx.lineWidth = Math.max(1.2, w * 0.003);
+      ctx.stroke();
+    };
+    collar(-1);
+    collar(1);
+
+    // Tie: knot with dimple, blade widening to a point, diagonal stripes,
+    // centre sheen and a drop shadow on the shirt.
+    const knotTop = centerY - h * 0.002;
+    const knotH = h * 0.052;
+    const knotHalf = Math.max(9, w * 0.032);
+    const bladeTop = knotTop + knotH;
+    const bladeEnd = Math.min(buttonY + h * 0.02, centerY + h * 0.3);
+    const bladeHalf = Math.max(13, w * 0.045);
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,.4)";
+    ctx.shadowBlur = w * 0.02;
+    ctx.shadowOffsetY = h * 0.008;
+    // blade
+    const blade: [number, number][] = [
+      [cx - knotHalf * 0.62, bladeTop],
+      [cx + knotHalf * 0.62, bladeTop],
+      [cx + bladeHalf, bladeEnd - h * 0.045],
+      [cx, bladeEnd],
+      [cx - bladeHalf, bladeEnd - h * 0.045],
+    ];
+    const bg = ctx.createLinearGradient(cx - bladeHalf, 0, cx + bladeHalf, 0);
+    bg.addColorStop(0, shade(tie, -34));
+    bg.addColorStop(0.42, shade(tie, 26));
+    bg.addColorStop(0.58, shade(tie, 8));
+    bg.addColorStop(1, shade(tie, -40));
+    poly(blade, bg);
+    ctx.restore();
+    // diagonal stripes clipped to the blade
+    ctx.save();
+    path(blade);
+    ctx.clip();
+    ctx.strokeStyle = "rgba(255,255,255,.13)";
+    ctx.lineWidth = w * 0.012;
+    for (let i = -3; i < 6; i++) {
+      ctx.beginPath();
+      ctx.moveTo(cx - bladeHalf * 1.6, bladeTop + i * h * 0.045);
+      ctx.lineTo(cx + bladeHalf * 1.6, bladeTop + i * h * 0.045 - h * 0.05);
+      ctx.stroke();
+    }
+    grain(0.04);
+    ctx.restore();
+    // knot
+    const kg = ctx.createLinearGradient(cx - knotHalf, 0, cx + knotHalf, 0);
+    kg.addColorStop(0, shade(tie, -30));
+    kg.addColorStop(0.45, shade(tie, 30));
+    kg.addColorStop(1, shade(tie, -36));
+    poly(
+      [
+        [cx - knotHalf, knotTop],
+        [cx + knotHalf, knotTop],
+        [cx + knotHalf * 0.62, bladeTop],
+        [cx - knotHalf * 0.62, bladeTop],
+      ],
+      kg
+    );
+    // dimple under the knot
+    softLine([[cx, knotTop + knotH * 0.55], [cx, bladeTop + h * 0.02]],
+      "rgba(0,0,0,.35)", w * 0.008, w * 0.01);
+    softLine([[cx - knotHalf, knotTop + h * 0.004], [cx + knotHalf, knotTop + h * 0.004]],
+      "rgba(0,0,0,.30)", w * 0.007, w * 0.009);
+  }
+
+  // Chin shadow last, over collar and knot top, joining clothes to neck.
+  neckShadow(0.3);
+}
 export default function PassportTool() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
@@ -302,7 +579,20 @@ export default function PassportTool() {
         chinY = ((face.y + face.h - crop.y) / crop.h) * h;
         faceW = (face.w / crop.w) * w;
       }
-      drawCloth(ctx, w, h, chinY, faceW, cloth);
+      // Sample cheek skin tone so the drawn neck matches the person.
+      let neckColor = "#c89878";
+      try {
+        const sx = Math.max(0, Math.min(w - 6, Math.round(w / 2 - faceW * 0.27)));
+        const sy = Math.max(0, Math.min(h - 6, Math.round(chinY - h * 0.16)));
+        const d = ctx.getImageData(sx, sy, 6, 6).data;
+        let r = 0, g = 0, b = 0, n = 0;
+        for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+        const toHex = (v: number) => Math.round(v / n).toString(16).padStart(2, "0");
+        neckColor = `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+      } catch {
+        // keep default tone
+      }
+      drawCloth(ctx, w, h, chinY, faceW, cloth, neckColor);
     }
     if (withGuides) {
       ctx.save();
