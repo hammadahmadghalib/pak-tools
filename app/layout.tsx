@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     template: "%s | HisabYaar",
   },
   description:
-    "HisabYaar — aap ke har hisaab ka yaar. Pakistan ke liye free online tools: invoice generator (dukaan ka bill maker), salary tax calculator FBR slabs, age calculator, image compressor, profit margin calculator, committee calculator, zakat calculator, CGPA calculator, background remover free HD, image to text converter, TikTok video downloader without watermark aur QR code generator free. No signup, mobile friendly.",
+    "HisabYaar — aap ke har hisaab ka yaar. Pakistan ke liye free online tools: invoice generator (dukaan ka bill maker), salary tax calculator FBR slabs, age calculator, image compressor, profit margin calculator, committee calculator, zakat calculator, CGPA calculator, background remover free HD, image to text converter, TikTok video downloader without watermark, QR code generator free aur image to PDF converter free. No signup, mobile friendly.",
   keywords: [
     "hisabyaar",
     "free online tools pakistan",
@@ -36,6 +36,9 @@ export const metadata: Metadata = {
     "image to text converter free",
     "hisabyaar tiktok downloader",
     "tiktok video downloader without watermark",
+    "hisabyaar image to pdf converter",
+    "image to pdf converter free",
+    "jpg to pdf",
     "dukaan ka bill",
     "bill banane wala software",
   ],
