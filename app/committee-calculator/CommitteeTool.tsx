@@ -16,8 +16,8 @@ export default function CommitteeTool() {
   const [copied, setCopied] = useState(false);
 
   const r = useMemo(() => {
-    const m = parseInt(members, 10);
-    const q = parseFloat(qist);
+    const m = parseInt(members.replace(/,/g, ""), 10);
+    const q = parseFloat(qist.replace(/,/g, ""));
     const [y, mo] = startMonth.split("-").map(Number);
     if (!isFinite(m) || m < 2 || m > 100 || !isFinite(q) || q <= 0 || !y || !mo) return null;
     const start = new Date(y, mo - 1, 1);
