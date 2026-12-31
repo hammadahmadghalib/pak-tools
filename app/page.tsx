@@ -17,7 +17,7 @@ export default function HomePage() {
         inLanguage: ["en", "ur"],
         publisher: { "@id": `${SITE_URL}/#organization` },
         description:
-          "HisabYaar — free online tools for Pakistan: invoice generator, salary tax calculator, age calculator, image compressor, profit margin calculator, committee calculator, zakat calculator, CGPA calculator, Instagram free HD video downloader without watermark, background remover free HD, image to text converter, TikTok video downloader without watermark.",
+          "HisabYaar — free online tools for Pakistan: invoice generator, salary tax calculator, age calculator, image compressor, profit margin calculator, committee calculator, zakat calculator, CGPA calculator, Instagram free HD video downloader without watermark, background remover free HD, image to text converter, TikTok video downloader without watermark, QR code generator free.",
       },
       {
         "@type": "Organization",
